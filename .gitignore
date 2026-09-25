@@ -1,0 +1,23 @@
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# Platform generated files
+/android/local.properties
+/ios/Flutter/.last_build_id
+/macos/Flutter/GeneratedPluginRegistrant.swift
+
+# Operating system files
+.DS_Store
+Thumbs.db
