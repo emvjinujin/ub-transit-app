@@ -1,507 +1,240 @@
 import 'package:flutter/material.dart';
+import 'app_store.dart';
+import 'transit_pages.dart';
+import 'wallet_page.dart';
 
-void main() {
-  runApp(const UbTransitApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(UbTransitApp(store: await AppStore.load()));
 }
+
+const transitPurple = Color(0xFF9854D8);
 
 class UbTransitApp extends StatelessWidget {
-  const UbTransitApp({super.key});
+  const UbTransitApp({super.key, required this.store});
+  final AppStore store;
 
   @override
-  Widget build(BuildContext context) {
-    const ink = Color(0xFF142D2A);
-    const green = Color(0xFF197B62);
-
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'УБ Тээвэр',
-      theme: ThemeData(
-        useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF5F7F5),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: green,
-          primary: green,
-          onSurface: ink,
-          surface: Colors.white,
-        ),
-        fontFamily: 'Roboto',
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'UB Transit',
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(
+      useMaterial3: true,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: transitPurple,
+        primary: transitPurple,
+        surface: Colors.white,
       ),
-      home: const RouteHomePage(),
-    );
-  }
+      scaffoldBackgroundColor: const Color(0xFFF8F7FB),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: const Color(0xFFF5F3F8),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide.none,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+      ),
+    ),
+    home: TransitShell(store: store),
+  );
 }
 
-class RouteHomePage extends StatefulWidget {
-  const RouteHomePage({super.key});
-
+class TransitShell extends StatefulWidget {
+  const TransitShell({super.key, required this.store});
+  final AppStore store;
   @override
-  State<RouteHomePage> createState() => _RouteHomePageState();
+  State<TransitShell> createState() => _TransitShellState();
 }
 
-class _RouteHomePageState extends State<RouteHomePage> {
-  int _selectedTab = 0;
+class _TransitShellState extends State<TransitShell> {
+  final _scaffold = GlobalKey<ScaffoldState>();
+  int _tab = 0;
+  final _visited = <int>{0};
+
+  void _select(int index) => setState(() {
+    _tab = index;
+    _visited.add(index);
+  });
+  void _open(Widget page) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-              sliver: SliverList.list(
+  Widget build(BuildContext context) => Scaffold(
+    key: _scaffold,
+    drawer: Drawer(
+      child: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 26),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const _TopBar(),
-                  const SizedBox(height: 28),
-                  const Text(
-                    'Хот дотор\nхаашаа явах вэ?',
-                    style: TextStyle(
-                      color: Color(0xFF142D2A),
-                      fontSize: 30,
-                      height: 1.12,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.7,
-                    ),
+                  Icon(
+                    Icons.directions_bus_rounded,
+                    color: transitPurple,
+                    size: 40,
                   ),
-                  const SizedBox(height: 9),
+                  SizedBox(height: 12),
                   Text(
-                    'Автобус, алхах замаа нэг дороос төлөвлө.',
-                    style: TextStyle(
-                      color: const Color(0xFF142D2A).withOpacity(0.62),
-                      fontSize: 14,
-                    ),
+                    'UB Transit',
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
                   ),
-                  const SizedBox(height: 22),
-                  const _SearchCard(),
-                  const SizedBox(height: 25),
-                  const _SectionHeading(
-                    title: 'Түгээмэл очих газар',
-                    action: 'Бүгд',
-                  ),
-                  const SizedBox(height: 13),
-                  const _PlaceChips(),
-                  const SizedBox(height: 28),
-                  const _SectionHeading(
-                    title: 'Ойролцоох буудлууд',
-                    action: 'Газрын зураг',
-                  ),
-                  const SizedBox(height: 13),
-                  const _NearbyStopCard(
-                    name: 'Сүхбаатарын талбай',
-                    distance: '350 м · 5 минут алхана',
-                    routes: ['Ч: 1', 'Ч: 2', 'Ч: 5'],
-                  ),
-                  const SizedBox(height: 10),
-                  const _NearbyStopCard(
-                    name: 'Төв номын сан',
-                    distance: '620 м · 8 минут алхана',
-                    routes: ['Ч: 7', 'Ч: 24'],
-                  ),
-                  const SizedBox(height: 18),
-                  const _DataNote(),
+                  Text('Өдөр бүрийн аяллын туслах'),
                 ],
               ),
             ),
+            _drawerItem(
+              Icons.credit_card_rounded,
+              'Миний картууд',
+              () => _open(CardsPage(store: widget.store)),
+            ),
+            _drawerItem(
+              Icons.history_rounded,
+              'Гүйлгээний түүх',
+              () => _open(HistoryPage(store: widget.store)),
+            ),
+            _drawerItem(
+              Icons.bookmark_outline_rounded,
+              'Хадгалсан чиглэл',
+              () => _open(SavedRoutesPage(store: widget.store)),
+            ),
+            _drawerItem(
+              Icons.help_outline_rounded,
+              'Тусламж',
+              () => _open(const HelpPage()),
+            ),
+            const Divider(height: 32),
+            const Text(
+              'Туршилтын хувилбар\nБодит мөнгө, UBCard картын системтэй холбогдоогүй.',
+              style: TextStyle(color: Color(0xFF726A7D), height: 1.5),
+            ),
           ],
         ),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedTab,
-        onDestinationSelected: (index) => setState(() => _selectedTab = index),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.route_outlined),
-            selectedIcon: Icon(Icons.route_rounded),
-            label: 'Маршрут',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.confirmation_number_outlined),
-            selectedIcon: Icon(Icons.confirmation_number_rounded),
-            label: 'Карт',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.bookmark_border_rounded),
-            selectedIcon: Icon(Icons.bookmark_rounded),
-            label: 'Хадгалсан',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline_rounded),
-            selectedIcon: Icon(Icons.person_rounded),
-            label: 'Профайл',
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TopBar extends StatelessWidget {
-  const _TopBar();
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          height: 42,
-          width: 42,
-          decoration: BoxDecoration(
-            color: const Color(0xFF197B62),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: const Icon(Icons.directions_bus_rounded, color: Colors.white),
-        ),
-        const SizedBox(width: 11),
-        const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    ),
+    body: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 640),
+        child: IndexedStack(
+          index: _tab,
           children: [
-            Text(
-              'УБ Тээвэр',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            WalletPage(
+              store: widget.store,
+              onMenu: () => _scaffold.currentState?.openDrawer(),
+              onCards: () => _open(CardsPage(store: widget.store)),
             ),
-            Text(
-              'УЛААНБААТАР',
-              style: TextStyle(
-                color: Color(0xFF74817E),
-                fontSize: 10,
-                letterSpacing: 1.25,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
+            if (_visited.contains(1))
+              PlannerPage(store: widget.store)
+            else
+              const SizedBox.shrink(),
+            if (_visited.contains(2))
+              ExplorePage(store: widget.store)
+            else
+              const SizedBox.shrink(),
           ],
         ),
-        const Spacer(),
-        IconButton.filledTonal(
-          onPressed: () {},
-          tooltip: 'Мэдэгдэл',
-          icon: const Icon(Icons.notifications_none_rounded),
-          style: IconButton.styleFrom(
-            backgroundColor: Colors.white,
-            foregroundColor: const Color(0xFF142D2A),
-          ),
+      ),
+    ),
+    bottomNavigationBar: NavigationBar(
+      selectedIndex: _tab,
+      onDestinationSelected: _select,
+      backgroundColor: Colors.white,
+      indicatorColor: const Color(0xFFEEDFFA),
+      destinations: const [
+        NavigationDestination(
+          icon: Icon(Icons.home_outlined),
+          selectedIcon: Icon(Icons.home_rounded, color: transitPurple),
+          label: 'Нүүр',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.alt_route_rounded),
+          selectedIcon: Icon(Icons.alt_route_rounded, color: transitPurple),
+          label: 'Замчлуулах',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.map_outlined),
+          selectedIcon: Icon(Icons.map_rounded, color: transitPurple),
+          label: 'Чиглэл',
         ),
       ],
-    );
-  }
+    ),
+  );
+
+  Widget _drawerItem(IconData icon, String title, VoidCallback action) =>
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: Icon(icon, color: transitPurple),
+        title: Text(title),
+        onTap: () {
+          Navigator.pop(context);
+          action();
+        },
+      );
 }
 
-class _SearchCard extends StatelessWidget {
-  const _SearchCard();
-
+class HelpPage extends StatelessWidget {
+  const HelpPage({super.key});
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(17),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0D142D2A),
-            blurRadius: 24,
-            offset: Offset(0, 8),
-          ),
-        ],
-      ),
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Тусламж')),
+    body: const SingleChildScrollView(
+      padding: EdgeInsets.all(24),
       child: Column(
-        children: [
-          const _LocationField(
-            icon: Icons.my_location_rounded,
-            iconColor: Color(0xFF197B62),
-            label: 'Хаанаас',
-            value: 'Миний байршил',
-          ),
-          Padding(
-            padding: const EdgeInsets.only(left: 13),
-            child: Row(
-              children: [
-                Container(width: 1, height: 18, color: const Color(0xFFDCE5E1)),
-                const Spacer(),
-                IconButton(
-                  onPressed: () {},
-                  tooltip: 'Чиглэл солих',
-                  visualDensity: VisualDensity.compact,
-                  icon: const Icon(
-                    Icons.swap_vert_rounded,
-                    color: Color(0xFF197B62),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const _LocationField(
-            icon: Icons.location_on_rounded,
-            iconColor: Color(0xFFE47758),
-            label: 'Хаашаа',
-            value: 'Очих газраа сонгох',
-          ),
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            height: 52,
-            child: FilledButton.icon(
-              onPressed: () {},
-              icon: const Icon(Icons.search_rounded),
-              label: const Text(
-                'Маршрут хайх',
-                style: TextStyle(fontWeight: FontWeight.w700),
-              ),
-              style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF197B62),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(15),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _LocationField extends StatelessWidget {
-  const _LocationField({
-    required this.icon,
-    required this.iconColor,
-    required this.label,
-    required this.value,
-  });
-
-  final IconData icon;
-  final Color iconColor;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(icon, size: 20, color: iconColor),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: const TextStyle(
-                  color: Color(0xFF81908B),
-                  fontSize: 11,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                value,
-                style: const TextStyle(
-                  color: Color(0xFF18322E),
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _SectionHeading extends StatelessWidget {
-  const _SectionHeading({required this.title, required this.action});
-
-  final String title;
-  final String action;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            title,
-            style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF17312D),
-            ),
-          ),
-        ),
-        Text(
-          action,
-          style: const TextStyle(
-            color: Color(0xFF197B62),
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _PlaceChips extends StatelessWidget {
-  const _PlaceChips();
-
-  @override
-  Widget build(BuildContext context) {
-    const places = [
-      (Icons.account_balance_rounded, 'Сүхбаатарын талбай'),
-      (Icons.school_rounded, 'МУИС'),
-      (Icons.local_hospital_rounded, '1-р эмнэлэг'),
-    ];
-
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (final place in places)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFE7ECE9)),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(place.$1, size: 16, color: const Color(0xFF197B62)),
-                const SizedBox(width: 7),
-                Text(
-                  place.$2,
-                  style: const TextStyle(
-                    color: Color(0xFF344641),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-class _NearbyStopCard extends StatelessWidget {
-  const _NearbyStopCard({
-    required this.name,
-    required this.distance,
-    required this.routes,
-  });
-
-  final String name;
-  final String distance;
-  final List<String> routes;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE9EFEC)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color: const Color(0xFFE8F3EF),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: const Icon(
-              Icons.directions_bus_rounded,
-              color: Color(0xFF197B62),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: Color(0xFF18322E),
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  distance,
-                  style: const TextStyle(
-                    color: Color(0xFF81908B),
-                    fontSize: 11,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 5,
-                  children: [
-                    for (final route in routes)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF1F5F3),
-                          borderRadius: BorderRadius.circular(7),
-                        ),
-                        child: Text(
-                          route,
-                          style: const TextStyle(
-                            color: Color(0xFF445751),
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const Icon(Icons.chevron_right_rounded, color: Color(0xFF9AA7A2)),
-        ],
-      ),
-    );
-  }
-}
-
-class _DataNote extends StatelessWidget {
-  const _DataNote();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(13),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFF5E7),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline_rounded, color: Color(0xFFAD7130), size: 18),
-          SizedBox(width: 9),
-          Expanded(
-            child: Text(
-              'Жишээ мэдээлэл. Бодит чиглэл, цагийн хуваарийг дараагийн шатанд холбохоор төлөвлөж байна.',
-              style: TextStyle(
-                color: Color(0xFF79552C),
-                fontSize: 11,
-                height: 1.4,
-              ),
-            ),
+          Text(
+            'UB Transit • Туршилтын хувилбар',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+          ),
+          SizedBox(height: 24),
+          Text('Хэтэвч ба QR', style: TextStyle(fontWeight: FontWeight.w700)),
+          Text(
+            'Цэнэглэх, шилжүүлэх, зорчих үйлдлүүд зөвхөн энэ төхөөрөмж дээрх '
+            'жишээ үлдэгдлийг өөрчилнө. QR нь автобусанд уншуулах эрх биш.',
+          ),
+          SizedBox(height: 20),
+          Text('Замчлуулах', style: TextStyle(fontWeight: FontWeight.w700)),
+          Text(
+            'Эхлэх ба очих буудлаа сонгоод шууд эсвэл нэг удаа дамжих '
+            'хувилбарыг харна. Д:1–Д:4 нь зохиомол чиглэл; хугацаа нь жишээ тооцоо.',
+          ),
+          SizedBox(height: 20),
+          Text('Газрын зураг', style: TextStyle(fontWeight: FontWeight.w700)),
+          Text(
+            'Газрын зургийн суурь OpenStreetMap-ээс интернэтээр ачаална. '
+            'Буудлын цэгүүд ойролцоо бөгөөд маршрут дагуух шугам нь буудлуудын '
+            'дарааллыг үзүүлнэ. Бодит автобусны GPS холбогдоогүй.',
+          ),
+          SizedBox(height: 20),
+          Text(
+            'Интернэтгүй үед',
+            style: TextStyle(fontWeight: FontWeight.w700),
+          ),
+          Text(
+            'Жишээ чиглэлийн хайлт, зам тооцоолол, хадгалсан чиглэл ажиллана. '
+            'Дотоод өгөгдлийг арилгах эсвэл аппыг устгавал хадгалсан зүйлс устаж болно.',
+          ),
+          SizedBox(height: 20),
+          Text(
+            'UB Transit нь семестрийн бие даасан төсөл. '
+            'UBCard-ийн албан ёсны апп эсвэл төлбөрийн үйлчилгээ биш.',
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
 }

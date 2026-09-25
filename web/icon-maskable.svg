@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-labelledby="title">
+  <title id="title">UB Transit</title>
+  <!-- Opaque full-bleed background; the bus fits inside the central 80% circle. -->
+  <rect width="108" height="108" fill="#9854D8"/>
+  <path fill="#fff" d="M42 25H66Q76 25 76 35V68Q76 77 67 77H41Q32 77 32 68V35Q32 25 42 25Z M37 73H45V80Q45 84 41 84Q37 84 37 80Z M63 73H71V80Q71 84 67 84Q63 84 63 80Z"/>
+  <path fill="#9854D8" d="M42 34H66Q69 34 69 37V52Q69 55 66 55H42Q39 55 39 52V37Q39 34 42 34Z M45 29H63V31H45Z M45 70H63V73H45Z M45 64A4 4 0 1 1 37 64A4 4 0 1 1 45 64Z M71 64A4 4 0 1 1 63 64A4 4 0 1 1 71 64Z"/>
+</svg>

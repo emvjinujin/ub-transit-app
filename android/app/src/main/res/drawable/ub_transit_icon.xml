@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original UB Transit bus mark, shared geometrically with web/icon.svg. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#9854D8"
+        android:pathData="M24,0H84Q108,0 108,24V84Q108,108 84,108H24Q0,108 0,84V24Q0,0 24,0Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M42,25H66Q76,25 76,35V68Q76,77 67,77H41Q32,77 32,68V35Q32,25 42,25Z M37,73H45V80Q45,84 41,84Q37,84 37,80Z M63,73H71V80Q71,84 67,84Q63,84 63,80Z" />
+    <path
+        android:fillColor="#9854D8"
+        android:pathData="M42,34H66Q69,34 69,37V52Q69,55 66,55H42Q39,55 39,52V37Q39,34 42,34Z M45,29H63V31H45Z M45,70H63V73H45Z M45,64A4,4 0,1 1,37,64A4,4 0,1 1,45,64Z M71,64A4,4 0,1 1,63,64A4,4 0,1 1,71,64Z" />
+</vector>
