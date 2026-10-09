@@ -98,6 +98,8 @@ flutter run -d edge
 
 ### iPhone Safari дээр Wi-Fi-аар харах
 
+**Багшдаа утсанд суулгасан native апп үзүүлэх бол:** [iPhone + Windows суулгалтын заавар](docs/iphone-demo.md)-ыг ашиглана. GitHub-ийн macOS builder `.ipa` гаргаж, төхөөрөмжийн эзэн Windows дээр Sideloadly-аар өөрийн iPhone-д гарын үсэг зурж суулгана. Доорх Safari preview нь загварыг түр харах вэб хувилбар.
+
 Windows дээр **Flutter SDK болон Node.js** суусан байна. Компьютер болон iPhone-оо нэг Wi-Fi сүлжээнд холбоно.
 
 1. **File Explorer**-оор `ub-transit-app` хавтсаа нээнэ.

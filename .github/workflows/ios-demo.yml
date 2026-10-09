@@ -1,0 +1,56 @@
+name: Build iPhone demo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-demo-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - name: Get the app source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: '3.47.5'
+
+      - name: Build the unsigned iPhone app
+        run: bash tool/build-ios-unsigned.sh
+
+      - name: Upload the IPA
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: build/ios-demo/UB-Transit-unsigned.ipa
+          archive: false
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Explain how to install
+        shell: bash
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'NOTE'
+          ## iPhone demo
+
+          Download **UB-Transit-unsigned.ipa** from this run's artifacts.
+
+          This is a native Flutter release build for an iPhone. It is unsigned,
+          so it cannot be installed by opening a Safari link. On Windows, sign
+          and install it on your own device with Sideloadly and your own Apple ID.
+          Free Apple ID provisioning expires after seven days.
+
+          Apple credentials are not needed by this workflow.
+          NOTE
+          echo 'SHA-256:' >> "$GITHUB_STEP_SUMMARY"
+          shasum -a 256 build/ios-demo/UB-Transit-unsigned.ipa >> "$GITHUB_STEP_SUMMARY"
