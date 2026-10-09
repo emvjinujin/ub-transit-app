@@ -1,0 +1,387 @@
+import 'package:flutter/material.dart';
+
+import 'travel_store.dart';
+
+const _forest = Color(0xFF173E35);
+const _ivory = Color(0xFFF7F8F2);
+const _lime = Color(0xFFD7EE9F);
+const _muted = Color(0xFF64746C);
+
+class TravelerProfilePage extends StatefulWidget {
+  const TravelerProfilePage({super.key, required this.store});
+
+  final TravelStore store;
+
+  @override
+  State<TravelerProfilePage> createState() => _TravelerProfilePageState();
+}
+
+class _TravelerProfilePageState extends State<TravelerProfilePage> {
+  String _t(String mn, String en) => widget.store.english ? en : mn;
+
+  Future<void> _setLanguage(bool english) async {
+    final saved = await widget.store.setEnglish(english);
+    if (!mounted || saved) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(_t('Хэлийг хадгалж чадсангүй. Дахин оролдоорой.',
+          'Could not save your language. Please try again.'))),
+    );
+  }
+
+  Future<void> _removeName() async {
+    final saved = await widget.store.setProfileName(null);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(saved
+            ? _t('Нэрийг арилгалаа. Аяллаа үргэлжлүүлж болно.',
+                'Name removed. You can keep exploring.')
+            : _t('Нэрийг арилгаж чадсангүй. Дахин оролдоорой.',
+                'Could not remove your name. Please try again.')),
+      ),
+    );
+  }
+
+  Future<void> _editName() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: _ivory,
+      showDragHandle: true,
+      builder: (context) => _TravelerNameSheet(store: widget.store),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.store,
+    builder: (context, _) {
+      final name = widget.store.profileName;
+      final hasName = name != null && name.trim().isNotEmpty;
+      return ColoredBox(
+        color: _ivory,
+        child: SafeArea(
+          top: true,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(22, 24, 22, 32),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 640),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(_t('ТАНЫ АЯЛАЛ', 'YOUR JOURNEY'),
+                        style: const TextStyle(color: _muted, fontSize: 11,
+                            fontWeight: FontWeight.w700, letterSpacing: 2.3)),
+                    const SizedBox(height: 10),
+                    Text(_t('Аялагчийн булан', 'Your travel space'),
+                        style: const TextStyle(fontFamily: 'Georgia',
+                            fontSize: 33, height: 1.15, color: _forest)),
+                    const SizedBox(height: 10),
+                    Text(_t('Хэлээ сонгоод, дараагийн аяллаа өөртөө тохируулаарай.',
+                        'Choose your language and make your next journey your own.'),
+                        style: const TextStyle(color: _muted, height: 1.6)),
+                    const SizedBox(height: 26),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(color: _forest,
+                          borderRadius: BorderRadius.circular(26)),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 54, height: 54,
+                            decoration: const BoxDecoration(
+                                color: _lime, shape: BoxShape.circle),
+                            child: const Icon(Icons.person_outline_rounded,
+                                color: _forest, size: 29),
+                          ),
+                          const SizedBox(height: 18),
+                          Text(hasName ? _t('Сайн уу, $name', 'Hello, $name')
+                              : _t('Тавтай морил, аялагч аа', 'Welcome, traveler'),
+                              style: const TextStyle(fontFamily: 'Georgia',
+                                  fontSize: 25, color: Colors.white, height: 1.2)),
+                          const SizedBox(height: 10),
+                          Text(_t('Маршрут хайж, тээврийн хувилбаруудыг харьцуулж, '
+                              'аяллаа хадгалахад бүртгэл шаардахгүй.',
+                              'Search routes, compare transport, and save journeys '
+                              'without signing up.'),
+                              style: const TextStyle(color: Color(0xFFCFDAD4),
+                                  height: 1.6)),
+                          const SizedBox(height: 20),
+                          FilledButton.icon(
+                            style: FilledButton.styleFrom(
+                                backgroundColor: _lime, foregroundColor: _forest),
+                            onPressed: widget.store.isSaving ? null : _editName,
+                            icon: const Icon(Icons.edit_outlined, size: 18),
+                            label: Text(hasName
+                                ? _t('Нэрээ өөрчлөх', 'Edit your name')
+                                : _t('Нэрээ нэмэх · сонголтоор', 'Add a name · optional')),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    _surface(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _sectionHeader(Icons.language_rounded,
+                              _t('Аппын хэл', 'App language')),
+                          const SizedBox(height: 18),
+                          LayoutBuilder(builder: (context, constraints) {
+                            final narrow = constraints.maxWidth < 290;
+                            final choices = [
+                              _languageChoice('Монгол', false),
+                              _languageChoice('English', true),
+                            ];
+                            return narrow
+                                ? Column(crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [choices[0], const SizedBox(height: 10), choices[1]])
+                                : Row(children: [Expanded(child: choices[0]),
+                                    const SizedBox(width: 10), Expanded(child: choices[1])]);
+                          }),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    _surface(
+                      child: Row(
+                        children: [
+                          const Icon(Icons.bookmark_outline_rounded,
+                              size: 27, color: _forest),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(_t('Хадгалсан аялал', 'Saved journeys'),
+                                    style: const TextStyle(fontWeight: FontWeight.w700,
+                                        color: _forest, fontSize: 15)),
+                                const SizedBox(height: 5),
+                                Text(_t('“Хадгалсан” хэсгээс аяллаа нээгээрэй.',
+                                    'Find your plans in the Saved tab.'),
+                                    style: const TextStyle(color: _muted,
+                                        fontSize: 12, height: 1.5)),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Text('${widget.store.savedJourneyIds.length}',
+                              style: const TextStyle(fontSize: 29,
+                                  fontFamily: 'Georgia', color: _forest)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 26),
+                    _sectionHeader(Icons.phone_iphone_rounded,
+                        _t('Энэ төхөөрөмж дээр', 'On this device')),
+                    const SizedBox(height: 10),
+                    Text(_t('Нэр, хэл, хадгалсан аяллууд энэ төхөөрөмжийн '
+                        'хөтөч эсвэл апп дээр хадгалагдана. Өөр төхөөрөмжид '
+                        'автоматаар шилжихгүй.',
+                        'Your name, language, and saved journeys stay in this '
+                        'browser or app. They do not sync to other devices.'),
+                        style: const TextStyle(color: _muted, fontSize: 13, height: 1.7)),
+                    if (hasName) ...[
+                      const SizedBox(height: 10),
+                      TextButton.icon(
+                        style: TextButton.styleFrom(foregroundColor: _forest,
+                            padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 12)),
+                        onPressed: widget.store.isSaving ? null : _removeName,
+                        icon: const Icon(Icons.person_remove_outlined, size: 18),
+                        label: Text(_t('Хадгалсан нэрийг арилгах', 'Remove saved name')),
+                      ),
+                    ],
+                    if (widget.store.error != null) ...[
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.errorContainer,
+                            borderRadius: BorderRadius.circular(14)),
+                        child: Row(crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(Icons.info_outline_rounded, size: 20,
+                                color: Theme.of(context).colorScheme.onErrorContainer),
+                            const SizedBox(width: 10),
+                            Expanded(child: Text(widget.store.error!,
+                                style: TextStyle(height: 1.5,
+                                    color: Theme.of(context).colorScheme.onErrorContainer))),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+
+  Widget _languageChoice(String label, bool english) {
+    final selected = widget.store.english == english;
+    return OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: _forest,
+        backgroundColor: selected ? _lime : Colors.white,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+        side: BorderSide(color: selected ? _forest : const Color(0xFFDDE5DC)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+      onPressed: widget.store.isSaving ? null : () => _setLanguage(english),
+      child: Row(mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Flexible(child: Text(label,
+              style: const TextStyle(fontWeight: FontWeight.w700))),
+          if (selected) ...[
+            const SizedBox(width: 8),
+            const Icon(Icons.check_circle_outline_rounded, size: 18),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _sectionHeader(IconData icon, String title) => Row(
+    children: [
+      Icon(icon, size: 22, color: _forest),
+      const SizedBox(width: 10),
+      Expanded(child: Text(title, style: const TextStyle(
+          color: _forest, fontSize: 16, fontWeight: FontWeight.w700))),
+    ],
+  );
+
+  Widget _surface({required Widget child}) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(20),
+    decoration: BoxDecoration(color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFE5E9E0))),
+    child: child,
+  );
+}
+
+class _TravelerNameSheet extends StatefulWidget {
+  const _TravelerNameSheet({required this.store});
+
+  final TravelStore store;
+
+  @override
+  State<_TravelerNameSheet> createState() => _TravelerNameSheetState();
+}
+
+class _TravelerNameSheetState extends State<_TravelerNameSheet> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _controller;
+  bool _saving = false;
+  String? _saveError;
+
+  String _t(String mn, String en) => widget.store.english ? en : mn;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.store.profileName);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() { _saving = true; _saveError = null; });
+    final saved = await widget.store.setProfileName(_controller.text.trim());
+    if (!mounted) return;
+    if (saved) {
+      Navigator.of(context).pop();
+    } else {
+      setState(() {
+        _saving = false;
+        _saveError = _t('Хадгалж чадсангүй. Дахин оролдоорой.',
+            'Could not save your name. Please try again.');
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: !_saving,
+    child: Padding(
+      padding: EdgeInsets.fromLTRB(
+        24, 8, 24, 24 + MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(_t('Таныг юу гэж дуудах вэ?', 'What should we call you?'),
+                  style: const TextStyle(fontFamily: 'Georgia',
+                      fontSize: 25, color: _forest)),
+              const SizedBox(height: 10),
+              Text(_t('Нэр зөвхөн энэ төхөөрөмж дээр хадгалагдана.',
+                  'Your name is saved only on this device.'),
+                  style: const TextStyle(color: _muted, height: 1.5)),
+              const SizedBox(height: 22),
+              TextFormField(
+                controller: _controller,
+                autofocus: true,
+                enabled: !_saving,
+                maxLength: 40,
+                textCapitalization: TextCapitalization.words,
+                decoration: InputDecoration(
+                  labelText: _t('Нэр эсвэл хоч', 'Name or nickname'),
+                  hintText: _t('Жишээ нь: Номин', 'For example: Alex'),
+                  filled: true,
+                  fillColor: Colors.white,
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return _t('Нэрээ оруулаарай.', 'Please enter a name.');
+                  }
+                  if (value.trim().length > 40) {
+                    return _t('40 хүртэл тэмдэгт оруулаарай.',
+                        'Use up to 40 characters.');
+                  }
+                  return null;
+                },
+              ),
+              if (_saveError != null) ...[
+                const SizedBox(height: 8),
+                Text(_saveError!, style: TextStyle(
+                    color: Theme.of(context).colorScheme.error)),
+              ],
+              const SizedBox(height: 14),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                      backgroundColor: _forest, foregroundColor: Colors.white),
+                  onPressed: _saving ? null : _save,
+                  child: _saving
+                      ? const SizedBox(width: 20, height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2))
+                      : Text(_t('Нэрийг хадгалах', 'Save name')),
+                ),
+              ),
+              TextButton(
+                onPressed: _saving ? null : () => Navigator.of(context).pop(),
+                child: Text(_t('Дараа болъё', 'Maybe later')),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}

@@ -4,9 +4,9 @@
     "lang": "mn",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#F8F7FB",
-    "theme_color": "#9854D8",
-    "description": "Улаанбаатарын нийтийн тээврийн хэтэвч, QR, чиглэл хайлтын туршилтын апп.",
+    "background_color": "#F7F8F2",
+    "theme_color": "#173E35",
+    "description": "Монголд аялах тээврийн туслах. Автобус, галт тэрэг, нислэг, автомашины жишээ хувилбарууд.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
