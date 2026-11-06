@@ -100,7 +100,7 @@ flutter run -d edge
 
 **Багшдаа утсанд суулгасан native апп үзүүлэх бол:** [iPhone + Windows суулгалтын заавар](docs/iphone-demo.md)-ыг ашиглана. GitHub-ийн macOS builder `.ipa` гаргаж, төхөөрөмжийн эзэн Windows дээр Sideloadly-аар өөрийн iPhone-д гарын үсэг зурж суулгана. Доорх Safari preview нь загварыг түр харах вэб хувилбар.
 
-Windows дээр **Flutter SDK болон Node.js** суусан байна. Компьютер болон iPhone-оо нэг Wi-Fi сүлжээнд холбоно.
+Windows дээр **Flutter SDK** суусан байна. Компьютер болон iPhone-оо нэг Wi-Fi сүлжээнд холбоно.
 
 1. **File Explorer**-оор `ub-transit-app` хавтсаа нээнэ.
 2. Доторх **tool** хавтас руу орж **start-preview.cmd** файлыг давхар дарна.
@@ -120,6 +120,31 @@ flutter run -d web-server --web-hostname 0.0.0.0 --web-port 8766
 Энэ командын хувьд Windows дээр `ipconfig` ажиллуулж **Wi-Fi → IPv4 Address**-аа харна. iPhone Safari-д `http://<компьютерын-IPv4-хаяг>:8766/` нээнэ.
 
 Компьютер дээрээ нээгдсэн ч iPhone дээр холбогдохгүй бол хоёр төхөөрөмж ижил сүлжээнд байгаа эсэх, сүлжээ төхөөрөмж хоорондын холболтыг зөвшөөрч байгаа эсэх болон Windows-ийн серверийн зөвшөөрлийг шалгана.
+
+### API туршилт
+
+`tool/start-preview.cmd` ажиллуулаад терминалд гарсан preview хаягийг хөтчөөр нээнэ. Аппын цэсээс **API туршилт** хэсгийг сонгоно. Буудал, чиглэлийн хүсэлтийг шууд илгээнэ. Зам хайх, демо профайл, хэтэвчийн хүсэлтэд терминалд хэвлэгдсэн **Temporary demo token**-ийг оруулна. Апп хүсэлт бүрийн HTTP төлөв, JSON хариуг харуулна.
+
+| Төрөл | Хүсэлт | Хариу |
+| --- | --- | --- |
+| Public | `GET /api/stops` | Хотын демо буудлууд |
+| Public | `GET /api/routes` | Хотын демо чиглэлүүд |
+| Private | `GET /api/journeys?from=dragon&to=muis` | Хоёр буудлын хоорондох демо замын хувилбарууд |
+| Private | `GET /api/profile` | Серверийн демо зорчигчийн профайл |
+| Private | `GET /api/wallet` | Серверийн демо хэтэвчийн үлдэгдэл |
+
+Private хүсэлтэд `Authorization: Bearer <token>` толгой хэрэгтэй. Токен хоосон эсвэл буруу бол сервер `401 Unauthorized` буцаана. Серверийг дахин асаах бүрд шинэ токен үүснэ. Профайл болон хэтэвч нь API-г турших зориулалттай жишээ өгөгдөл.
+
+Төслийн хавтас дотроос API-г дангаар нь асаах бол `dart tool/serve_preview.dart` ажиллуулна. Энэ горимд API зөвхөн тухайн компьютерийн `http://127.0.0.1:8766` хаягт ажиллана. Дараах хүсэлтүүдийг өөр PowerShell цонхонд ажиллуулж болно.
+
+```powershell
+curl.exe 'http://127.0.0.1:8766/api/stops'
+curl.exe -i 'http://127.0.0.1:8766/api/profile'
+$token = Read-Host 'Temporary demo token'
+curl.exe -H "Authorization: Bearer $token" 'http://127.0.0.1:8766/api/profile'
+```
+
+Native Flutter build-д төхөөрөмжөөс хандах боломжтой API серверийн үндсэн хаягийг `--dart-define=UB_TRANSIT_API_URL=https://your-api.example` тохиргоогоор өгнө. Вэб preview нь апп болон API-г нэг хаягаас ажиллуулдаг.
 
 ### Build гаргах
 
@@ -170,14 +195,16 @@ Debug APK нь туршиж үзэхэд зориулагдсан. Play Store-д
 | `lib/traveler_profile_page.dart` | Зочны профайл, локал нэр болон хэлний тохиргоо |
 | `tool/start-preview.cmd` | Windows File Explorer-оос давхар дарж ажиллуулах preview эхлүүлэгч |
 | `tool/prepare-preview.ps1` | Эх кодын түр хуулбар бэлтгэх, Flutter багц татах, вэб build хийх |
-| `tool/serve-preview.cjs` | Бэлтгэсэн вэб аппыг Wi-Fi сүлжээний 8766 порт дээр ажиллуулах Node.js сервер |
+| `tool/serve_preview.dart` | Вэб preview болон демо API серверийг асаах |
+| `tool/transit_api.dart` | 2 public, 3 private JSON endpoint болон токен шалгалт |
+| `lib/transit_api_page.dart` | Аппаас таван API хүсэлт илгээж, хариуг харах дэлгэц |
 | `lib/app_store.dart` | Демо хэтэвчийн дүрэм, карт, түүх, хадгалалт |
 | `lib/wallet_page.dart` | Хэтэвч, QR, цэнэглэх/шилжүүлэх, карт, түүхийн дэлгэц |
 | `lib/transit_data.dart` | Жишээ өгөгдөл, чиглэл хайх, шууд/нэг дамжих зам тооцоолол |
 | `lib/transit_pages.dart` | Замчлуулах, чиглэл/буудал, дэлгэрэнгүй, газрын зураг |
 | `test/` | Демо төлөв, хадгалалт болон маршрут тооцооллын шалгалтууд |
 
-Ашигласан багцууд: `flutter_map`, `latlong2`, `qr_flutter`, `shared_preferences`, `url_launcher`. Хувилбаруудыг `pubspec.yaml`, тогтоосон dependency хувилбаруудыг `pubspec.lock`-оос харна.
+Ашигласан багцууд: `flutter_map`, `http`, `latlong2`, `qr_flutter`, `shared_preferences`, `url_launcher`. Хувилбаруудыг `pubspec.yaml`, тогтоосон dependency хувилбаруудыг `pubspec.lock`-оос харна.
 
 ## Шалгах командууд
 

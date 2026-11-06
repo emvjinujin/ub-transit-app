@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_store.dart';
+import 'transit_api_page.dart';
 import 'transit_pages.dart';
 import 'travel_home_page.dart';
 import 'travel_journey_pages.dart';
@@ -92,6 +93,11 @@ class _TransitShellState extends State<TransitShell> {
       _drawerItem(Icons.map_outlined, _t('Хотын чиглэлүүд', 'City routes'), () => _open(Scaffold(appBar: AppBar(title: Text(_t('Хотын чиглэлүүд', 'City routes'))), body: ExplorePage(store: widget.store)))),
       _drawerItem(Icons.credit_card_rounded, _t('Миний картууд', 'Demo cards'), () => _open(CardsPage(store: widget.store))),
       _drawerItem(Icons.history_rounded, _t('Гүйлгээний түүх', 'Demo transactions'), () => _open(HistoryPage(store: widget.store))),
+      _drawerItem(
+        Icons.code_rounded,
+        _t('API туршилт', 'API demo'),
+        () => _open(TransitApiPage(english: widget.travelStore.english)),
+      ),
       const Divider(height: 28),
       _drawerItem(Icons.help_outline_rounded, _t('Аяллын тусламж', 'Travel help'), () => _open(HelpPage(english: widget.travelStore.english))),
       const SizedBox(height: 18), TravelSampleNotice(english: widget.travelStore.english),
