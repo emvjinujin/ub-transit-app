@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'discovery_data.dart';
 import 'travel_data.dart';
 
 /// Device-local travel preferences. A profile name is a nickname, not an
@@ -21,6 +22,7 @@ class TravelStore extends ChangeNotifier {
 
   bool get english => _state.english;
   Set<String> get savedJourneyIds => Set.unmodifiable(_state.savedJourneyIds);
+  Set<String> get savedPlaceIds => Set.unmodifiable(_state.savedPlaceIds);
   String? get profileName => _state.profileName;
   bool get isSaving => _isSaving;
   String? get error => english ? _errorEn : _errorMn;
@@ -65,7 +67,9 @@ class TravelStore extends ChangeNotifier {
       _notify();
       return false;
     }
-    return _commit(_state.copyWith(profileName: name, replaceProfileName: true));
+    return _commit(
+      _state.copyWith(profileName: name, replaceProfileName: true),
+    );
   }
 
   Future<bool> toggleSaved(String id) async {
@@ -77,6 +81,17 @@ class TravelStore extends ChangeNotifier {
     final ids = {..._state.savedJourneyIds};
     if (!ids.remove(id)) ids.add(id);
     return _commit(_state.copyWith(savedJourneyIds: ids));
+  }
+
+  Future<bool> toggleSavedPlace(String id) async {
+    if (discoveryPlaceById(id) == null) {
+      _setError('Газар олдсонгүй.', 'This place could not be found.');
+      _notify();
+      return false;
+    }
+    final ids = {..._state.savedPlaceIds};
+    if (!ids.remove(id)) ids.add(id);
+    return _commit(_state.copyWith(savedPlaceIds: ids));
   }
 
   Future<bool> _commit(_TravelState next) async {
@@ -139,7 +154,8 @@ class TravelStore extends ChangeNotifier {
   }
 }
 
-bool _validProfileName(String? name) => name == null ||
+bool _validProfileName(String? name) =>
+    name == null ||
     (name.trim().isNotEmpty &&
         name == name.trim() &&
         name.runes.length <= 40 &&
@@ -149,21 +165,25 @@ class _TravelState {
   const _TravelState({
     this.english = false,
     this.savedJourneyIds = const {},
+    this.savedPlaceIds = const {},
     this.profileName,
   });
 
   final bool english;
   final Set<String> savedJourneyIds;
+  final Set<String> savedPlaceIds;
   final String? profileName;
 
   _TravelState copyWith({
     bool? english,
     Set<String>? savedJourneyIds,
+    Set<String>? savedPlaceIds,
     String? profileName,
     bool replaceProfileName = false,
   }) => _TravelState(
     english: english ?? this.english,
     savedJourneyIds: savedJourneyIds ?? this.savedJourneyIds,
+    savedPlaceIds: savedPlaceIds ?? this.savedPlaceIds,
     profileName: replaceProfileName ? profileName : this.profileName,
   );
 
@@ -171,6 +191,7 @@ class _TravelState {
     'version': 1,
     'english': english,
     'savedJourneyIds': savedJourneyIds.toList()..sort(),
+    'savedPlaceIds': savedPlaceIds.toList()..sort(),
     'profileName': profileName,
   };
 
@@ -178,12 +199,20 @@ class _TravelState {
     if (decoded is! Map) throw const FormatException('Invalid preferences');
     final language = decoded['english'];
     final saved = decoded['savedJourneyIds'];
+    final savedPlaces = decoded.containsKey('savedPlaceIds')
+        ? decoded['savedPlaceIds']
+        : const <Object?>[];
     final profile = decoded['profileName'];
     if (decoded['version'] != 1 ||
         language is! bool ||
         saved is! List ||
         saved.length > travelJourneys.length ||
         saved.any((id) => id is! String || travelJourneyById(id) == null) ||
+        savedPlaces is! List ||
+        savedPlaces.length > discoveryPlaces.length ||
+        savedPlaces.any(
+          (id) => id is! String || discoveryPlaceById(id) == null,
+        ) ||
         (profile != null && profile is! String)) {
       throw const FormatException('Invalid preferences');
     }
@@ -195,9 +224,14 @@ class _TravelState {
     if (ids.length != saved.length) {
       throw const FormatException('Duplicate saved journey');
     }
+    final placeIds = savedPlaces.cast<String>().toSet();
+    if (placeIds.length != savedPlaces.length) {
+      throw const FormatException('Duplicate saved place');
+    }
     return _TravelState(
       english: language,
       savedJourneyIds: ids,
+      savedPlaceIds: placeIds,
       profileName: name,
     );
   }

@@ -4,9 +4,10 @@ import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'app_store.dart';
+import 'map_source.dart';
 import 'transit_data.dart';
 
-const _purple = Color(0xFF9854D8);
+const _purple = Color(0xFF1769FF);
 const _muted = Color(0xFF756D80);
 
 class DemoNotice extends StatelessWidget {
@@ -799,10 +800,20 @@ class TransitMap extends StatefulWidget {
     required this.stops,
     required this.onStop,
     this.connectStops = false,
+    this.accentColor = _purple,
+    this.labelText = 'Жишээ буудлууд',
+    this.failureText = 'Зураг ачаалсангүй. Буудлын жагсаалт ажиллана.',
+    this.retryTooltip = 'Газрын зургийг дахин ачаалах',
+    this.mapSource = const OpenStreetMapSource(),
   });
   final List<TransitStop> stops;
   final ValueChanged<TransitStop> onStop;
   final bool connectStops;
+  final Color accentColor;
+  final String labelText;
+  final String failureText;
+  final String retryTooltip;
+  final MapSource mapSource;
   @override
   State<TransitMap> createState() => _TransitMapState();
 }
@@ -840,18 +851,20 @@ class _TransitMapState extends State<TransitMap> {
             ),
           ),
           children: [
-            TileLayer(
-              urlTemplate: const String.fromEnvironment(
-                'MAP_TILE_URL',
-                defaultValue: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+            if (widget.mapSource.tilesEnabled)
+              TileLayer(
+                urlTemplate: widget.mapSource.urlTemplate,
+                userAgentPackageName: widget.mapSource.userAgent,
+                errorTileCallback: (tile, error, stackTrace) => _tileFailed(),
               ),
-              userAgentPackageName: 'mn.ubtransit.ub_transit_app',
-              errorTileCallback: (tile, error, stackTrace) => _tileFailed(),
-            ),
             if (widget.connectStops)
               PolylineLayer(
                 polylines: [
-                  Polyline(points: points, strokeWidth: 4, color: _purple),
+                  Polyline(
+                    points: points,
+                    strokeWidth: 4,
+                    color: widget.accentColor,
+                  ),
                 ],
               ),
             MarkerLayer(
@@ -864,7 +877,7 @@ class _TransitMapState extends State<TransitMap> {
                     child: IconButton.filled(
                       tooltip: stop.name,
                       style: IconButton.styleFrom(
-                        backgroundColor: _purple,
+                        backgroundColor: widget.accentColor,
                         foregroundColor: Colors.white,
                       ),
                       onPressed: () => widget.onStop(stop),
@@ -884,7 +897,7 @@ class _TransitMapState extends State<TransitMap> {
               color: Colors.white,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Text('Жишээ буудлууд', style: TextStyle(fontSize: 12)),
+            child: Text(widget.labelText, style: const TextStyle(fontSize: 12)),
           ),
         ),
         if (_failed)
@@ -900,14 +913,14 @@ class _TransitMapState extends State<TransitMap> {
                 padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
                 child: Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Зураг ачаалсангүй. Буудлын жагсаалт ажиллана.',
-                        style: TextStyle(fontSize: 12),
+                        widget.failureText,
+                        style: const TextStyle(fontSize: 12),
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Газрын зургийг дахин ачаалах',
+                      tooltip: widget.retryTooltip,
                       onPressed: () => setState(() {
                         _failed = false;
                         _retry++;
@@ -934,9 +947,7 @@ class _TransitMapState extends State<TransitMap> {
               onPressed: () async {
                 var opened = false;
                 try {
-                  opened = await launchUrl(
-                    Uri.parse('https://www.openstreetmap.org/copyright'),
-                  );
+                  opened = await launchUrl(widget.mapSource.attributionUri);
                 } on Exception {
                   opened = false;
                 }
@@ -948,9 +959,9 @@ class _TransitMapState extends State<TransitMap> {
                   );
                 }
               },
-              child: const Text(
-                '© OpenStreetMap contributors',
-                style: TextStyle(fontSize: 12),
+              child: Text(
+                widget.mapSource.attribution,
+                style: const TextStyle(fontSize: 12),
               ),
             ),
           ),

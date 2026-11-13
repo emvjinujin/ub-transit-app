@@ -6,10 +6,10 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import 'app_store.dart';
 
-const _purple = Color(0xFF9554D4);
-const _ink = Color(0xFF272333);
-const _muted = Color(0xFF827C8D);
-const _lavender = Color(0xFFF5F0FB);
+const _purple = Color(0xFF1769FF);
+const _ink = Color(0xFF172033);
+const _muted = Color(0xFF687386);
+const _lavender = Color(0xFFF6F8FB);
 
 class WalletPage extends StatelessWidget {
   const WalletPage({
@@ -747,7 +747,7 @@ class CardsPage extends StatelessWidget {
                 gradient: LinearGradient(
                   colors: card.frozen
                       ? [const Color(0xFF6F6977), const Color(0xFF918B98)]
-                      : [const Color(0xFF8D49D1), const Color(0xFFB078E4)],
+                      : [const Color(0xFF1769FF), const Color(0xFF548FFF)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),

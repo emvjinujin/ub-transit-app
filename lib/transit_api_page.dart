@@ -122,10 +122,9 @@ class _TransitApiPageState extends State<TransitApiPage> {
   Widget build(BuildContext context) {
     final configured = _apiBase != null;
     final ready = configured && !_loading;
-    final heading = Theme.of(context).textTheme.titleMedium;
     return Scaffold(
       appBar: AppBar(
-        title: Text(_t('API туршилт', 'API demo')),
+        title: Text(_t('Тээврийн API', 'Transit API')),
         bottom: _loading
             ? const PreferredSize(
                 preferredSize: Size.fromHeight(4),
@@ -138,99 +137,130 @@ class _TransitApiPageState extends State<TransitApiPage> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
             child: ListView(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
               children: [
-                if (!configured)
-                  Text(
-                    _t(
-                      'API серверийн хаягийг UB_TRANSIT_API_URL тохиргоогоор өгнө үү.',
-                      'Set the API server address with UB_TRANSIT_API_URL.',
+                _ApiIntro(english: widget.english),
+                if (!configured) ...[
+                  const SizedBox(height: 12),
+                  _ApiSurface(
+                    child: Text(
+                      _t(
+                        'Туршилтын серверийн хаягийг UB_TRANSIT_API_URL тохиргоогоор өгнө үү.',
+                        'Set UB_TRANSIT_API_URL to your demo server address.',
+                      ),
                     ),
                   ),
-                Text(
-                  _t('Нээлттэй хүсэлтүүд', 'Public requests'),
-                  style: heading,
-                ),
+                ],
+                const SizedBox(height: 22),
+                _ApiHeading(title: _t('Нээлттэй', 'Public'), count: 2),
                 const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    OutlinedButton(
-                      onPressed: ready ? () => _send('/api/stops') : null,
-                      child: Text(_t('Буудлууд', 'Stops')),
-                    ),
-                    OutlinedButton(
-                      onPressed: ready ? () => _send('/api/routes') : null,
-                      child: Text(_t('Чиглэлүүд', 'Routes')),
-                    ),
-                  ],
-                ),
-                const Divider(height: 40),
-                Text(
-                  _t('Хамгаалалттай хүсэлтүүд', 'Private requests'),
-                  style: heading,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  _t(
-                    'Сервер асаахад гарсан түр токеныг оруулна уу.',
-                    'Enter the temporary token printed when the server starts.',
+                _ApiSurface(
+                  child: Column(
+                    children: [
+                      _ApiRequestRow(
+                        icon: Icons.signpost_outlined,
+                        title: _t('Буудлууд', 'Stops'),
+                        path: '/api/stops',
+                        onTap: ready ? () => _send('/api/stops') : null,
+                      ),
+                      const Divider(height: 1),
+                      _ApiRequestRow(
+                        icon: Icons.route_outlined,
+                        title: _t('Чиглэлүүд', 'Routes'),
+                        path: '/api/routes',
+                        onTap: ready ? () => _send('/api/routes') : null,
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _token,
-                  obscureText: true,
-                  autocorrect: false,
-                  enableSuggestions: false,
-                  decoration: InputDecoration(
-                    labelText: _t('Демо токен', 'Demo token'),
+                const SizedBox(height: 22),
+                _ApiHeading(
+                  title: _t('Хамгаалалттай', 'Protected'),
+                  count: 3,
+                  icon: Icons.lock_outline_rounded,
+                ),
+                const SizedBox(height: 8),
+                _ApiSurface(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      TextField(
+                        controller: _token,
+                        enabled: !_loading,
+                        obscureText: true,
+                        autocorrect: false,
+                        enableSuggestions: false,
+                        decoration: InputDecoration(
+                          labelText: _t('Демо токен', 'Demo token'),
+                          prefixIcon: const Icon(Icons.key_outlined),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        _t(
+                          'Сервер асаахад гарсан түр токеныг оруулна уу.',
+                          'Use the temporary token shown when the server starts.',
+                        ),
+                        style: const TextStyle(
+                          color: travelMuted,
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      const Divider(height: 1),
+                      _ApiRequestRow(
+                        icon: Icons.person_outline_rounded,
+                        title: _t('Демо профайл', 'Demo profile'),
+                        path: '/api/profile',
+                        onTap: ready
+                            ? () => _send('/api/profile', requiresToken: true)
+                            : null,
+                      ),
+                      const Divider(height: 1),
+                      _ApiRequestRow(
+                        icon: Icons.account_balance_wallet_outlined,
+                        title: _t('Демо хэтэвч', 'Demo wallet'),
+                        path: '/api/wallet',
+                        onTap: ready
+                            ? () => _send('/api/wallet', requiresToken: true)
+                            : null,
+                      ),
+                      const Divider(height: 1),
+                      const SizedBox(height: 14),
+                      _stopPicker(
+                        _t('Хаанаас', 'From'),
+                        _from,
+                        _to,
+                        (id) => setState(() => _from = id),
+                      ),
+                      const SizedBox(height: 10),
+                      _stopPicker(
+                        _t('Хаашаа', 'To'),
+                        _to,
+                        _from,
+                        (id) => setState(() => _to = id),
+                      ),
+                      const SizedBox(height: 12),
+                      FilledButton.icon(
+                        icon: const Icon(Icons.route_rounded),
+                        label: Text(_t('Зам хайх', 'Find journeys')),
+                        onPressed: ready
+                            ? () => _send(
+                                '/api/journeys',
+                                query: {'from': _from, 'to': _to},
+                                requiresToken: true,
+                              )
+                            : null,
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'GET /api/journeys',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 12, color: travelMuted),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    OutlinedButton(
-                      onPressed: ready
-                          ? () => _send('/api/profile', requiresToken: true)
-                          : null,
-                      child: Text(_t('Демо профайл', 'Demo profile')),
-                    ),
-                    OutlinedButton(
-                      onPressed: ready
-                          ? () => _send('/api/wallet', requiresToken: true)
-                          : null,
-                      child: Text(_t('Демо хэтэвч', 'Demo wallet')),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                _stopPicker(
-                  _t('Хаанаас', 'From'),
-                  _from,
-                  _to,
-                  (id) => setState(() => _from = id),
-                ),
-                const SizedBox(height: 8),
-                _stopPicker(
-                  _t('Хаашаа', 'To'),
-                  _to,
-                  _from,
-                  (id) => setState(() => _to = id),
-                ),
-                const SizedBox(height: 8),
-                OutlinedButton(
-                  onPressed: ready
-                      ? () => _send(
-                          '/api/journeys',
-                          query: {'from': _from, 'to': _to},
-                          requiresToken: true,
-                        )
-                      : null,
-                  child: Text(_t('Зам хайх', 'Find journeys')),
                 ),
               ],
             ),
@@ -262,5 +292,124 @@ class _TransitApiPageState extends State<TransitApiPage> {
         : (id) {
             if (id != null) onChanged(id);
           },
+  );
+}
+
+class _ApiIntro extends StatelessWidget {
+  const _ApiIntro({required this.english});
+  final bool english;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: travelInk,
+      borderRadius: BorderRadius.circular(18),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.all(18),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.alt_route_rounded,
+            size: 32,
+            color: Color(0xFFB8D2FF),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  travelText(english, 'Улаанбаатар', 'Ulaanbaatar'),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  travelText(
+                    english,
+                    '5 хүсэлт · Жишээ өгөгдөл',
+                    '5 requests · Sample data',
+                  ),
+                  style: const TextStyle(
+                    color: Color(0xFFCCD9ED),
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _ApiHeading extends StatelessWidget {
+  const _ApiHeading({required this.title, required this.count, this.icon});
+  final String title;
+  final int count;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    child: Row(
+      children: [
+        if (icon != null) ...[
+          Icon(icon, color: travelInk, size: 19),
+          const SizedBox(width: 8),
+        ],
+        Expanded(
+          child: Text(
+            title,
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+          ),
+        ),
+        Text('$count', style: const TextStyle(color: travelMuted)),
+      ],
+    ),
+  );
+}
+
+class _ApiSurface extends StatelessWidget {
+  const _ApiSurface({required this.child, this.padding = EdgeInsets.zero});
+  final Widget child;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.white,
+    clipBehavior: Clip.antiAlias,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(16),
+      side: const BorderSide(color: travelBorder),
+    ),
+    child: Padding(padding: padding, child: child),
+  );
+}
+
+class _ApiRequestRow extends StatelessWidget {
+  const _ApiRequestRow({
+    required this.icon,
+    required this.title,
+    required this.path,
+    required this.onTap,
+  });
+  final IconData icon;
+  final String title, path;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    enabled: onTap != null,
+    onTap: onTap,
+    leading: Icon(icon, color: onTap == null ? travelMuted : travelBlue),
+    title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+    subtitle: Text('GET $path', style: const TextStyle(fontSize: 12)),
+    trailing: const Icon(Icons.chevron_right_rounded),
   );
 }

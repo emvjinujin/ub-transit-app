@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import '../lib/transit_data.dart';
+import 'package:ub_transit_app/transit_data.dart';
 
 enum _Endpoint { stops, routes, journeys, profile, wallet }
 
