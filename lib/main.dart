@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'firebase_options.dart';
-import 'firebase_service.dart';
+import 'firebase_phone_auth.dart';
+import 'phone_auth.dart';
+import 'phone_auth_gate.dart';
+import 'onboarding_gate.dart';
+import 'onboarding_store.dart';
 import 'active_journey_page.dart';
 import 'activity_page.dart';
 import 'app_store.dart';
@@ -24,12 +29,40 @@ import 'wallet_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  await TransitFirebaseService.instance.testConnection();
+  final phoneAuth = await _createPhoneAuth();
   final wallet = await AppStore.load();
   final travel = await TravelStore.load();
   final session = await JourneySessionStore.load();
-  runApp(UbTransitApp(store: wallet, travelStore: travel, session: session));
+  final onboarding = await OnboardingStore.load();
+  runApp(
+    UbTransitApp(
+      store: wallet,
+      travelStore: travel,
+      session: session,
+      phoneAuth: phoneAuth,
+      onboarding: onboarding,
+    ),
+  );
+}
+
+Future<PhoneAuthController> _createPhoneAuth() async {
+  const mode = String.fromEnvironment('AUTH_MODE', defaultValue: 'demo');
+  if (mode == 'demo') {
+    return PhoneAuthController(gateway: DemoPhoneAuthGateway());
+  }
+  if (mode == 'firebase') {
+    try {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+      return PhoneAuthController(
+        gateway: FirebasePhoneAuthGateway(FirebaseAuth.instance),
+      );
+    } catch (_) {
+      // A missing platform configuration leaves guest browsing available.
+    }
+  }
+  return PhoneAuthController(gateway: const UnavailablePhoneAuthGateway());
 }
 
 class UbTransitApp extends StatelessWidget {
@@ -38,11 +71,15 @@ class UbTransitApp extends StatelessWidget {
     required this.store,
     required this.travelStore,
     required this.session,
+    this.phoneAuth,
+    this.onboarding,
     this.mapSource = const OpenStreetMapSource(),
   });
   final AppStore store;
   final TravelStore travelStore;
   final JourneySessionStore session;
+  final PhoneAuthController? phoneAuth;
+  final OnboardingStore? onboarding;
   final MapSource mapSource;
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -116,13 +153,34 @@ class UbTransitApp extends StatelessWidget {
         behavior: SnackBarBehavior.floating,
       ),
     ),
-    home: TransitShell(
+    home: _home(),
+  );
+
+  Widget _home() {
+    final shell = TransitShell(
       store: store,
       travelStore: travelStore,
       session: session,
       mapSource: mapSource,
-    ),
-  );
+      phoneAuth: phoneAuth,
+    );
+    final auth = phoneAuth;
+    final home = auth == null
+        ? shell
+        : PhoneAuthGate(
+            controller: auth,
+            travelStore: travelStore,
+            child: shell,
+          );
+    final introduction = onboarding;
+    return introduction == null
+        ? home
+        : OnboardingGate(
+            store: introduction,
+            travelStore: travelStore,
+            child: home,
+          );
+  }
 }
 
 class TransitShell extends StatefulWidget {
@@ -132,11 +190,13 @@ class TransitShell extends StatefulWidget {
     required this.travelStore,
     required this.session,
     required this.mapSource,
+    this.phoneAuth,
   });
   final AppStore store;
   final TravelStore travelStore;
   final JourneySessionStore session;
   final MapSource mapSource;
+  final PhoneAuthController? phoneAuth;
   @override
   State<TransitShell> createState() => _TransitShellState();
 }
@@ -432,6 +492,7 @@ class _TransitShellState extends State<TransitShell> {
               TravelerProfilePage(
                 store: widget.travelStore,
                 session: widget.session,
+                auth: widget.phoneAuth,
               ),
             ],
           ),

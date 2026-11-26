@@ -1,24 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 import 'travel_store.dart';
 import 'journey_session.dart';
 import 'activity_page.dart' show JourneyPrivacyControls;
 import 'firebase_service.dart' show TransitFirebaseService;
+import 'phone_auth.dart';
+import 'phone_auth_page.dart';
 
 const _forest = Color(0xFF172033);
 const _ivory = Color(0xFFF6F8FB);
 const _lime = Color(0xFFE8F0FF);
 const _muted = Color(0xFF687386);
 
+bool _canSyncNickname(PhoneAuthController? auth) =>
+    Firebase.apps.isNotEmpty && !(auth?.isDemo ?? false);
+
 class TravelerProfilePage extends StatefulWidget {
   const TravelerProfilePage({
     super.key,
     required this.store,
     required this.session,
+    this.auth,
   });
 
   final TravelStore store;
   final JourneySessionStore session;
+  final PhoneAuthController? auth;
 
   @override
   State<TravelerProfilePage> createState() => _TravelerProfilePageState();
@@ -44,16 +52,26 @@ class _TravelerProfilePageState extends State<TravelerProfilePage> {
 
   Future<void> _removeName() async {
     final saved = await widget.store.setProfileName(null);
-    if (saved) {
+    var cloudSyncFailed = false;
+    if (saved && _canSyncNickname(widget.auth)) {
       try {
-        await TransitFirebaseService.instance.saveNickname('');
-      } catch (_) {}
+        await TransitFirebaseService.instance
+            .saveNickname('')
+            .timeout(const Duration(seconds: 10));
+      } catch (_) {
+        cloudSyncFailed = true;
+      }
     }
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          saved
+          saved && cloudSyncFailed
+              ? _t(
+                  'Нэрийг төхөөрөмжөөс арилгалаа. Серверийн өөрчлөлтийг баталгаажуулж чадсангүй.',
+                  'Name removed on this device. The server update could not be confirmed.',
+                )
+              : saved
               ? _t(
                   'Нэрийг арилгалаа. Аяллаа үргэлжлүүлж болно.',
                   'Name removed. You can keep exploring.',
@@ -68,13 +86,25 @@ class _TravelerProfilePageState extends State<TravelerProfilePage> {
   }
 
   Future<void> _editName() async {
-    await showModalBottomSheet<void>(
+    final cloudSyncFailed = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: _ivory,
       showDragHandle: true,
-      builder: (context) => _TravelerNameSheet(store: widget.store),
+      builder: (context) =>
+          _TravelerNameSheet(store: widget.store, auth: widget.auth),
+    );
+    if (!mounted || cloudSyncFailed != true) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          _t(
+            'Нэрийг төхөөрөмж дээр хадгаллаа. Сервертэй синк хийж чадсангүй.',
+            'Name saved on this device. Cloud sync could not be confirmed.',
+          ),
+        ),
+      ),
     );
   }
 
@@ -124,6 +154,13 @@ class _TravelerProfilePageState extends State<TravelerProfilePage> {
                       style: const TextStyle(color: _muted, height: 1.6),
                     ),
                     const SizedBox(height: 26),
+                    if (widget.auth != null) ...[
+                      PhoneAccountPanel(
+                        controller: widget.auth!,
+                        english: widget.store.english,
+                      ),
+                      const SizedBox(height: 18),
+                    ],
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(24),
@@ -319,13 +356,18 @@ class _TravelerProfilePageState extends State<TravelerProfilePage> {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      _t(
-                        'Нэр, хэл, хадгалсан аяллууд энэ төхөөрөмжийн '
-                            'хөтөч эсвэл апп дээр хадгалагдана. Өөр төхөөрөмжид '
-                            'автоматаар шилжихгүй.',
-                        'Your name, language, and saved journeys stay in this '
-                            'browser or app. They do not sync to other devices.',
-                      ),
+                      _canSyncNickname(widget.auth)
+                          ? _t(
+                              'Нэрийг Firebase аккаунттай синк хийнэ. Хэл болон хадгалсан аяллууд энэ төхөөрөмж дээр хадгалагдана.',
+                              'Your nickname syncs with your Firebase account. Language and saved journeys stay on this device.',
+                            )
+                          : _t(
+                              'Нэр, хэл, хадгалсан аяллууд энэ төхөөрөмжийн '
+                                  'хөтөч эсвэл апп дээр хадгалагдана. Өөр төхөөрөмжид '
+                                  'автоматаар шилжихгүй.',
+                              'Your name, language, and saved journeys stay in this '
+                                  'browser or app. They do not sync to other devices.',
+                            ),
                       style: const TextStyle(
                         color: _muted,
                         fontSize: 13,
@@ -455,9 +497,10 @@ class _TravelerProfilePageState extends State<TravelerProfilePage> {
 }
 
 class _TravelerNameSheet extends StatefulWidget {
-  const _TravelerNameSheet({required this.store});
+  const _TravelerNameSheet({required this.store, this.auth});
 
   final TravelStore store;
+  final PhoneAuthController? auth;
 
   @override
   State<_TravelerNameSheet> createState() => _TravelerNameSheetState();
@@ -491,14 +534,19 @@ class _TravelerNameSheetState extends State<_TravelerNameSheet> {
     });
     final trimmed = _controller.text.trim();
     final saved = await widget.store.setProfileName(trimmed);
-    if (saved) {
+    var cloudSyncFailed = false;
+    if (saved && _canSyncNickname(widget.auth)) {
       try {
-        await TransitFirebaseService.instance.saveNickname(trimmed);
-      } catch (_) {}
+        await TransitFirebaseService.instance
+            .saveNickname(trimmed)
+            .timeout(const Duration(seconds: 10));
+      } catch (_) {
+        cloudSyncFailed = true;
+      }
     }
     if (!mounted) return;
     if (saved) {
-      Navigator.of(context).pop();
+      Navigator.of(context).pop(cloudSyncFailed);
     } else {
       setState(() {
         _saving = false;
@@ -537,10 +585,15 @@ class _TravelerNameSheetState extends State<_TravelerNameSheet> {
               ),
               const SizedBox(height: 10),
               Text(
-                _t(
-                  'Нэр зөвхөн энэ төхөөрөмж дээр хадгалагдана.',
-                  'Your name is saved only on this device.',
-                ),
+                _canSyncNickname(widget.auth)
+                    ? _t(
+                        'Нэрийг энэ төхөөрөмж дээр хадгалж, Firebase аккаунттай синк хийнэ.',
+                        'Your nickname is saved on this device and synced with your Firebase account.',
+                      )
+                    : _t(
+                        'Нэр зөвхөн энэ төхөөрөмж дээр хадгалагдана.',
+                        'Your name is saved only on this device.',
+                      ),
                 style: const TextStyle(color: _muted, height: 1.5),
               ),
               const SizedBox(height: 22),
