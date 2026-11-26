@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'travel_store.dart';
 import 'journey_session.dart';
 import 'activity_page.dart' show JourneyPrivacyControls;
+import 'firebase_service.dart' show TransitFirebaseService;
 
 const _forest = Color(0xFF172033);
 const _ivory = Color(0xFFF6F8FB);
@@ -43,6 +44,11 @@ class _TravelerProfilePageState extends State<TravelerProfilePage> {
 
   Future<void> _removeName() async {
     final saved = await widget.store.setProfileName(null);
+    if (saved) {
+      try {
+        await TransitFirebaseService.instance.saveNickname('');
+      } catch (_) {}
+    }
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -483,7 +489,13 @@ class _TravelerNameSheetState extends State<_TravelerNameSheet> {
       _saving = true;
       _saveError = null;
     });
-    final saved = await widget.store.setProfileName(_controller.text.trim());
+    final trimmed = _controller.text.trim();
+    final saved = await widget.store.setProfileName(trimmed);
+    if (saved) {
+      try {
+        await TransitFirebaseService.instance.saveNickname(trimmed);
+      } catch (_) {}
+    }
     if (!mounted) return;
     if (saved) {
       Navigator.of(context).pop();

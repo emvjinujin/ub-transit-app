@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "152065905004",
+    "project_id": "bus-app-79524",
+    "storage_bucket": "bus-app-79524.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:152065905004:android:f6e265675667fe54572349",
+        "android_client_info": {
+          "package_name": "mn.ubtransit.ub_transit_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBWKzXvx5EwcJnuaUs1H38r-oR1Jh_xEH0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

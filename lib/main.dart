@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+import 'firebase_service.dart';
 import 'active_journey_page.dart';
 import 'activity_page.dart';
 import 'app_store.dart';
@@ -21,6 +24,8 @@ import 'wallet_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await TransitFirebaseService.instance.testConnection();
   final wallet = await AppStore.load();
   final travel = await TravelStore.load();
   final session = await JourneySessionStore.load();
