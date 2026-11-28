@@ -781,183 +781,111 @@ class _PlaceDetailsSheetState extends State<_PlaceDetailsSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      color: travelLime,
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: Icon(
-                      _categoryIcon(widget.place.category),
-                      color: travelInk,
-                      size: 27,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          discoveryCategoryName(
-                            widget.place.category,
-                            _english,
-                          ).toUpperCase(),
-                          style: const TextStyle(
-                            fontSize: 10,
-                            letterSpacing: 1.2,
-                            fontWeight: FontWeight.w800,
-                            color: travelMuted,
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        Text(
-                          widget.place.name(_english),
-                          style: const TextStyle(
-                            fontSize: 25,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -.6,
-                            height: 1.15,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: _t('Хаах', 'Close'),
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Text(
-                widget.place.description(_english),
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: travelMuted,
-                  height: 1.6,
-                ),
-              ),
-              const SizedBox(height: 14),
-              _SavePlaceButton(
-                place: widget.place,
-                store: widget.store,
-                expanded: true,
-              ),
-              const SizedBox(height: 20),
-              if (widget.place.stopId != null) ...[
-                Text(
-                  '${_t('Жишээ буудлын ID', 'Sample stop ID')}: ${widget.place.stopId}',
-                  style: const TextStyle(fontSize: 12, color: travelMuted),
-                ),
-                const SizedBox(height: 10),
-                for (final route in demoRoutes.where(
-                  (route) => route.stopIds.contains(widget.place.stopId),
-                ))
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Text(
-                      '${route.code} → ${discoveryPlaceById(route.stopIds.last)?.name(_english) ?? route.stopIds.last} · ${_t('Жишээ', 'Sample')}',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                Text(
-                  _t(
-                    'Хуваарь: байхгүй · Бодит ирэх цаг: холбогдоогүй\nҮйлчилгээний мэдэгдэл, хүртээмж: баталгаажаагүй',
-                    'Timetable: unavailable · Live arrivals: not connected\nService alerts and accessibility: unverified',
-                  ),
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: travelMuted,
-                    height: 1.6,
-                  ),
-                ),
-                const SizedBox(height: 16),
+              if (widget.place.stopId case final stopId?) ...[
+                _stopHeader(context),
+                const SizedBox(height: 14),
+                _stopRouteBoard(stopId),
+                const SizedBox(height: 14),
+                _stopJourney(context, stopId),
+              ] else ...[
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => _usePlaceAs(true),
-                        icon: const Icon(Icons.trip_origin_rounded, size: 17),
-                        label: Text(_t('Эндээс', 'From here')),
+                    Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: travelLime,
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Icon(
+                        _categoryIcon(widget.place.category),
+                        color: travelInk,
+                        size: 27,
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 14),
                     Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => _usePlaceAs(false),
-                        icon: const Icon(Icons.location_on_outlined, size: 17),
-                        label: Text(_t('Энд очих', 'To here')),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            discoveryCategoryName(
+                              widget.place.category,
+                              _english,
+                            ).toUpperCase(),
+                            style: const TextStyle(
+                              fontSize: 10,
+                              letterSpacing: 1.2,
+                              fontWeight: FontWeight.w800,
+                              color: travelMuted,
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            widget.place.name(_english),
+                            style: const TextStyle(
+                              fontSize: 25,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -.6,
+                              height: 1.15,
+                            ),
+                          ),
+                        ],
                       ),
+                    ),
+                    IconButton(
+                      tooltip: _t('Хаах', 'Close'),
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.close_rounded),
                     ),
                   ],
                 ),
                 const SizedBox(height: 16),
-                _stopField(_t('Хаанаас', 'From'), _fromId, true),
-                const SizedBox(height: 12),
-                _stopField(_t('Хаашаа', 'To'), _toId, false),
-                const SizedBox(height: 14),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: _fromId == _toId
-                        ? null
-                        : () {
-                            final from = _fromId;
-                            final to = _toId;
-                            Navigator.pop(context);
-                            widget.onCityDirections(from, to);
-                          },
-                    icon: const Icon(Icons.alt_route_rounded, size: 20),
-                    label: Text(
-                      _t('Жишээ замуудыг харьцуулах', 'Compare sample routes'),
-                    ),
-                  ),
-                ),
-                if (_fromId == _toId)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Text(
-                      _t(
-                        'Эхлэх болон очих газраа ялгаатай сонгоно уу.',
-                        'Choose a different origin and destination.',
-                      ),
-                      style: const TextStyle(color: travelMuted, fontSize: 12),
-                    ),
-                  ),
-              ] else if (widget.place.travelPlaceId != null) ...[
                 Text(
-                  _t(
-                    'Улаанбаатараас аялах жишээ сонголтуудыг харьцуулна.',
-                    'Compare sample journeys departing from Ulaanbaatar.',
+                  widget.place.description(_english),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: travelMuted,
+                    height: 1.6,
                   ),
-                  style: const TextStyle(fontSize: 13, height: 1.5),
                 ),
                 const SizedBox(height: 14),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: () {
-                      Navigator.pop(context);
-                      widget.onIntercity(widget.place.travelPlaceId!);
-                    },
-                    icon: const Icon(Icons.route_rounded, size: 20),
-                    label: Text(
-                      _t('Тээврийн сонголт харах', 'Compare transport options'),
+                _SavePlaceButton(
+                  place: widget.place,
+                  store: widget.store,
+                  expanded: true,
+                ),
+                const SizedBox(height: 20),
+                if (widget.place.travelPlaceId != null) ...[
+                  Text(
+                    _t(
+                      'Улаанбаатараас аялах жишээ сонголтуудыг харьцуулна.',
+                      'Compare sample journeys departing from Ulaanbaatar.',
+                    ),
+                    style: const TextStyle(fontSize: 13, height: 1.5),
+                  ),
+                  const SizedBox(height: 14),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: () {
+                        Navigator.pop(context);
+                        widget.onIntercity(widget.place.travelPlaceId!);
+                      },
+                      icon: const Icon(Icons.route_rounded, size: 20),
+                      label: Text(
+                        _t(
+                          'Тээврийн сонголт харах',
+                          'Compare transport options',
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                ],
+                const SizedBox(height: 16),
+                _DirectoryNotice(english: _english),
               ],
-              const SizedBox(height: 16),
-              _DirectoryNotice(english: _english),
               if (widget.place.lat != null && widget.place.lon != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
@@ -973,6 +901,281 @@ class _PlaceDetailsSheetState extends State<_PlaceDetailsSheet> {
     ),
   );
 
+  Widget _stopHeader(BuildContext context) => Container(
+    padding: const EdgeInsets.all(18),
+    decoration: BoxDecoration(
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [travelInk, Color(0xFF23457A)],
+      ),
+      borderRadius: BorderRadius.circular(22),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: const Color(0xFF314B72),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Padding(
+                padding: EdgeInsets.all(10),
+                child: Icon(
+                  Icons.directions_bus_outlined,
+                  color: Colors.white,
+                  size: 24,
+                ),
+              ),
+            ),
+            const Spacer(),
+            DecoratedBox(
+              decoration: const BoxDecoration(
+                color: travelCream,
+                shape: BoxShape.circle,
+              ),
+              child: _SavePlaceButton(place: widget.place, store: widget.store),
+            ),
+            const SizedBox(width: 8),
+            IconButton(
+              tooltip: _t('Хаах', 'Close'),
+              onPressed: () => Navigator.pop(context),
+              style: IconButton.styleFrom(
+                backgroundColor: const Color(0xFF314B72),
+                foregroundColor: Colors.white,
+                minimumSize: const Size(44, 44),
+              ),
+              icon: const Icon(Icons.close_rounded, size: 20),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text(
+          _t('Жишээ автобусны буудал', 'Sample bus stop'),
+          style: const TextStyle(
+            color: Color(0xFFB9D8FF),
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Semantics(
+          header: true,
+          child: Text(
+            widget.place.name(_english),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 26,
+              fontWeight: FontWeight.w800,
+              height: 1.12,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          widget.place.description(_english),
+          style: const TextStyle(
+            color: Color(0xFFE0ECFC),
+            fontSize: 13,
+            height: 1.45,
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _stopRouteBoard(String stopId) {
+    final routes = demoRoutes
+        .where((route) => route.stopIds.contains(stopId))
+        .toList(growable: false);
+    return _stopSection(
+      title: _t('Буудлаар дайрах чиглэлүүд', 'Routes at this stop'),
+      children: [
+        if (routes.isEmpty)
+          Text(
+            _t(
+              'Энэ буудалд жишээ чиглэл алга.',
+              'No sample routes at this stop.',
+            ),
+            style: const TextStyle(color: travelMuted, fontSize: 13),
+          ),
+        for (var index = 0; index < routes.length; index++) ...[
+          if (index > 0) const Divider(height: 1, color: travelBorder),
+          _stopRouteRow(routes[index], stopId),
+        ],
+        const SizedBox(height: 10),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(
+              Icons.info_outline_rounded,
+              size: 16,
+              color: travelMuted,
+            ),
+            const SizedBox(width: 7),
+            Expanded(
+              child: Text(
+                _t(
+                  'Жишээ чиглэлүүд. Хуваарь, бодит ирэх цаг холбогдоогүй.',
+                  'Sample routes. Timetables and live arrivals are unavailable.',
+                ),
+                style: const TextStyle(
+                  color: travelMuted,
+                  fontSize: 12,
+                  height: 1.4,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _stopRouteRow(TransitRoute route, String stopId) {
+    final lastStopId = route.stopIds.last;
+    final atTerminus = stopId == lastStopId;
+    final destination =
+        discoveryPlaceById(lastStopId)?.name(_english) ??
+        stopById(lastStopId)?.name ??
+        route.name;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 9),
+      child: Row(
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: travelLime,
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              child: Text(
+                route.code,
+                style: const TextStyle(
+                  color: travelInk,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Text(
+              atTerminus ? _t('Эцсийн буудал', 'Last stop') : destination,
+              style: const TextStyle(
+                color: travelInk,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                height: 1.3,
+              ),
+            ),
+          ),
+          const SizedBox(width: 7),
+          Icon(
+            atTerminus ? Icons.flag_outlined : Icons.arrow_forward_rounded,
+            color: travelMuted,
+            size: 18,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _stopJourney(BuildContext context, String stopId) => _stopSection(
+    title: _t('Аяллаа төлөвлөх', 'Plan your journey'),
+    children: [
+      Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        children: [
+          ChoiceChip(
+            key: const ValueKey('discovery-stop-from'),
+            avatar: const Icon(Icons.trip_origin_rounded, size: 17),
+            label: Text(_t('Эндээс', 'From here')),
+            selected: _fromId == stopId,
+            selectedColor: travelLime,
+            showCheckmark: false,
+            onSelected: (_) => _usePlaceAs(true),
+          ),
+          ChoiceChip(
+            key: const ValueKey('discovery-stop-to'),
+            avatar: const Icon(Icons.location_on_outlined, size: 17),
+            label: Text(_t('Энд очих', 'To here')),
+            selected: _toId == stopId,
+            selectedColor: travelLime,
+            showCheckmark: false,
+            onSelected: (_) => _usePlaceAs(false),
+          ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      _stopField(_t('Хаанаас', 'From'), _fromId, true),
+      const SizedBox(height: 12),
+      _stopField(_t('Хаашаа', 'To'), _toId, false),
+      const SizedBox(height: 14),
+      FilledButton.icon(
+        onPressed: _fromId == _toId
+            ? null
+            : () {
+                final from = _fromId;
+                final to = _toId;
+                Navigator.pop(context);
+                widget.onCityDirections(from, to);
+              },
+        icon: const Icon(Icons.alt_route_rounded, size: 20),
+        label: Text(
+          _t('Жишээ замуудыг харьцуулах', 'Compare sample routes'),
+          textAlign: TextAlign.center,
+        ),
+      ),
+      if (_fromId == _toId)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(
+            _t(
+              'Эхлэх болон очих газраа ялгаатай сонгоно уу.',
+              'Choose a different origin and destination.',
+            ),
+            style: const TextStyle(color: travelMuted, fontSize: 12),
+          ),
+        ),
+    ],
+  );
+
+  Widget _stopSection({
+    required String title,
+    required List<Widget> children,
+  }) => Container(
+    padding: const EdgeInsets.all(15),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: travelBorder),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            style: const TextStyle(
+              color: travelInk,
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        ...children,
+      ],
+    ),
+  );
+
   Widget _stopField(String label, String id, bool origin) =>
       DropdownButtonFormField<String>(
         key: ValueKey('$origin-$id-$_english'),
@@ -982,7 +1185,7 @@ class _PlaceDetailsSheetState extends State<_PlaceDetailsSheet> {
           labelText: label,
           prefixIcon: Icon(
             origin ? Icons.trip_origin_rounded : Icons.location_on_outlined,
-            color: travelInk,
+            color: origin ? travelBlue : travelInk,
           ),
         ),
         items: [

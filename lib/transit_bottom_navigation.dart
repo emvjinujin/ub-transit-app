@@ -17,6 +17,7 @@ class TransitBottomNavigation extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onSelected;
 
+  static const _iosSurface = Color(0xFFFDFEFF);
   static const _tabs = [
     (
       key: 'tab-map',
@@ -57,7 +58,9 @@ class TransitBottomNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final useCupertino = Theme.of(context).platform == TargetPlatform.iOS;
+    if (Theme.of(context).platform == TargetPlatform.iOS) {
+      return _floatingCupertinoBar(context);
+    }
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -65,13 +68,69 @@ class TransitBottomNavigation extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        // CupertinoTabBar reserves its own space for the home indicator.
-        bottom: !useCupertino,
         child: Center(
           heightFactor: 1,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
-            child: useCupertino ? _cupertinoBar() : _materialBar(),
+            child: _materialBar(),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _floatingCupertinoBar(BuildContext context) {
+    const cornerRadius = BorderRadius.all(Radius.circular(40));
+    final homeInset = MediaQuery.viewPaddingOf(context).bottom;
+    return SafeArea(
+      top: false,
+      bottom: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(12, 6, 12, homeInset + 8),
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 540),
+            child: DecoratedBox(
+              decoration: const BoxDecoration(
+                borderRadius: cornerRadius,
+                boxShadow: [
+                  BoxShadow(
+                    color: Color(0x24172B50),
+                    blurRadius: 20,
+                    offset: Offset(0, 7),
+                  ),
+                  BoxShadow(
+                    color: Color(0x12172B50),
+                    blurRadius: 4,
+                    offset: Offset(0, 1),
+                  ),
+                ],
+              ),
+              child: DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(
+                  borderRadius: cornerRadius,
+                  border: Border.all(color: const Color(0xFFE3EBF7)),
+                ),
+                child: ClipRRect(
+                  key: const ValueKey('ios-nav-capsule'),
+                  borderRadius: cornerRadius,
+                  child: ColoredBox(
+                    color: _iosSurface,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: MediaQuery.removeViewPadding(
+                        context: context,
+                        // The inset belongs below the capsule, outside its clip.
+                        removeBottom: true,
+                        child: _cupertinoBar(),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -85,7 +144,19 @@ class TransitBottomNavigation extends StatelessWidget {
           BottomNavigationBarItem(
             label: english ? tab.en : tab.mn,
             icon: Icon(tab.icon, key: ValueKey(tab.key)),
-            activeIcon: Icon(tab.selectedIcon, key: ValueKey(tab.key)),
+            activeIcon: DecoratedBox(
+              decoration: const BoxDecoration(
+                color: travelLime,
+                borderRadius: BorderRadius.all(Radius.circular(16)),
+              ),
+              child: SizedBox(
+                width: 42,
+                height: 30,
+                child: Center(
+                  child: Icon(tab.selectedIcon, key: ValueKey(tab.key)),
+                ),
+              ),
+            ),
           ),
       ];
       const iconSize = 23.0;
@@ -113,8 +184,8 @@ class TransitBottomNavigation extends StatelessWidget {
         items: items,
         iconSize: iconSize,
         // Let long translated labels wrap at the user's text size.
-        height: math.max(50, iconSize + 10 + labelHeight),
-        backgroundColor: Colors.white,
+        height: math.max(58, 42 + labelHeight),
+        backgroundColor: _iosSurface,
         activeColor: travelBlue,
         inactiveColor: travelMuted,
         border: null,
