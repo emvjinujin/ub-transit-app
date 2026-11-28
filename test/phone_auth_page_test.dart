@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoNavigationBar;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ub_transit_app/phone_auth.dart';
@@ -75,6 +76,33 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets(
+    'iOS signup and its back action preserve the entered phone number',
+    (tester) async {
+      _sizePhone(tester);
+      final gateway = _RecordingDemoGateway();
+      final controller = _controller(gateway);
+      await tester.pumpWidget(_app(controller));
+      expect(find.byType(CupertinoNavigationBar), findsOneWidget);
+      final phone = find.byKey(const ValueKey('auth-phone'));
+      final name = find.byKey(const ValueKey('auth-name'));
+      await tester.enterText(phone, '99112233');
+
+      await _tapVisible(tester, find.byKey(const ValueKey('auth-signup')));
+      expect(find.text('Create an account'), findsOneWidget);
+      expect(name, findsOneWidget);
+      expect(find.byKey(const ValueKey('auth-login')), findsOneWidget);
+
+      await _tapVisible(tester, find.byTooltip('Back'));
+      expect(name, findsNothing);
+      expect(find.byKey(const ValueKey('auth-signup')), findsOneWidget);
+      expect(tester.widget<TextFormField>(phone).controller?.text, '99112233');
+      expect(gateway.sentCodes, 0);
+      await tester.pumpWidget(const SizedBox());
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
 
   testWidgets('signup saves the entered nickname after OTP verification', (
     tester,

@@ -17,6 +17,7 @@ import 'journey_domain.dart';
 import 'journey_session.dart';
 import 'map_source.dart';
 import 'transit_api_page.dart';
+import 'transit_bottom_navigation.dart';
 import 'traffic_page.dart';
 import 'transit_pages.dart';
 import 'travel_home_page.dart';
@@ -498,84 +499,10 @@ class _TransitShellState extends State<TransitShell> {
           ),
         ),
       ),
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          border: Border(top: BorderSide(color: travelBorder)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: Center(
-            heightFactor: 1,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 640),
-              child: NavigationBar(
-                height: 72,
-                selectedIndex: _tab,
-                onDestinationSelected: _select,
-                backgroundColor: Colors.white,
-                surfaceTintColor: Colors.transparent,
-                indicatorColor: travelLime,
-                labelTextStyle: WidgetStateProperty.resolveWith(
-                  (states) => TextStyle(
-                    fontSize: 10,
-                    color: states.contains(WidgetState.selected)
-                        ? travelBlue
-                        : travelMuted,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                destinations: [
-                  NavigationDestination(
-                    key: const ValueKey('tab-map'),
-                    icon: const Icon(Icons.map_outlined),
-                    selectedIcon: const Icon(
-                      Icons.map_rounded,
-                      color: travelBlue,
-                    ),
-                    label: _t('Газрын зураг', 'Map'),
-                  ),
-                  NavigationDestination(
-                    key: const ValueKey('tab-routes'),
-                    icon: const Icon(Icons.route_outlined),
-                    selectedIcon: const Icon(
-                      Icons.route_rounded,
-                      color: travelBlue,
-                    ),
-                    label: _t('Чиглэл', 'Routes'),
-                  ),
-                  NavigationDestination(
-                    key: const ValueKey('tab-wallet'),
-                    icon: const Icon(Icons.account_balance_wallet_outlined),
-                    selectedIcon: const Icon(
-                      Icons.account_balance_wallet_rounded,
-                      color: travelBlue,
-                    ),
-                    label: _t('Хэтэвч', 'Wallet'),
-                  ),
-                  NavigationDestination(
-                    key: const ValueKey('tab-activity'),
-                    icon: const Icon(Icons.history_rounded),
-                    selectedIcon: const Icon(
-                      Icons.history_rounded,
-                      color: travelBlue,
-                    ),
-                    label: _t('Идэвх', 'Activity'),
-                  ),
-                  NavigationDestination(
-                    key: const ValueKey('tab-profile'),
-                    icon: const Icon(Icons.person_outline_rounded),
-                    selectedIcon: const Icon(
-                      Icons.person_rounded,
-                      color: travelBlue,
-                    ),
-                    label: _t('Профайл', 'Profile'),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
+      bottomNavigationBar: TransitBottomNavigation(
+        english: widget.travelStore.english,
+        selectedIndex: _tab,
+        onSelected: _select,
       ),
     ),
   );
