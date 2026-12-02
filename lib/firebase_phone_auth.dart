@@ -235,6 +235,11 @@ class FirebasePhoneAuthGateway implements PhoneAuthGateway {
   }
 
   static PhoneAuthFailure _failure(Object error) {
+    if (error is FirebaseAuthException) {
+      debugPrint('PHONE AUTH EXC: code=${error.code}, msg=${error.message}');
+    } else {
+      debugPrint('PHONE AUTH ERR: $error');
+    }
     if (error is PhoneAuthFailure) return error;
     if (error is FirebaseAuthException) {
       return PhoneAuthFailure(switch (error.code) {

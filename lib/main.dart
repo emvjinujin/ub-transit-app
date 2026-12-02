@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'firebase_options.dart';
+import 'firebase_service.dart';
 import 'firebase_phone_auth.dart';
 import 'phone_auth.dart';
 import 'phone_auth_gate.dart';
@@ -30,7 +31,7 @@ import 'wallet_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final phoneAuth = await _createPhoneAuth();
+  final phoneAuth = await _initFirebaseAndAuth();
   final wallet = await AppStore.load();
   final travel = await TravelStore.load();
   final session = await JourneySessionStore.load();
@@ -46,23 +47,32 @@ Future<void> main() async {
   );
 }
 
-Future<PhoneAuthController> _createPhoneAuth() async {
+Future<PhoneAuthController> _initFirebaseAndAuth() async {
   const mode = String.fromEnvironment('AUTH_MODE', defaultValue: 'demo');
-  if (mode == 'demo') {
-    return PhoneAuthController(gateway: DemoPhoneAuthGateway());
-  }
+  bool firebaseReady = false;
+
   if (mode == 'firebase') {
     try {
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
       );
-      return PhoneAuthController(
-        gateway: FirebasePhoneAuthGateway(FirebaseAuth.instance),
-      );
+      firebaseReady = true;
     } catch (_) {
       // A missing platform configuration leaves guest browsing available.
     }
   }
+
+  if (firebaseReady) {
+    await TransitFirebaseService.instance.initMessaging();
+    return PhoneAuthController(
+      gateway: FirebasePhoneAuthGateway(FirebaseAuth.instance),
+    );
+  }
+
+  if (mode == 'demo') {
+    return PhoneAuthController(gateway: DemoPhoneAuthGateway());
+  }
+
   return PhoneAuthController(gateway: const UnavailablePhoneAuthGateway());
 }
 
