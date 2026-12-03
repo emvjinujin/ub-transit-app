@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_store.dart' show formatTugrik;
 import 'travel_data.dart';
+import 'travel_motion.dart';
 
 // Airbnb-inspired palette: clean white surfaces, near-black type and a warm
 // rose accent used sparingly for primary actions and selected states.
@@ -131,15 +132,28 @@ class TravelModeTabs extends StatelessWidget {
 
 /// White circular icon button floating over imagery.
 class TravelCircleButton extends StatelessWidget {
-  const TravelCircleButton({super.key, required this.icon, required this.onPressed, required this.tooltip, this.color = travelInk});
+  const TravelCircleButton({super.key, required this.icon, required this.onPressed, required this.tooltip, this.color = travelInk, this.animate = false});
   final IconData icon;
   final VoidCallback? onPressed;
   final String tooltip;
   final Color color;
+  /// Pops the icon when it changes (used for the save heart).
+  final bool animate;
   @override
   Widget build(BuildContext context) => Material(
     color: Colors.white, shape: const CircleBorder(), elevation: 2, shadowColor: Colors.black26,
-    child: IconButton(onPressed: onPressed, tooltip: tooltip, icon: Icon(icon, size: 20, color: color), constraints: const BoxConstraints.tightFor(width: 40, height: 40), padding: EdgeInsets.zero),
+    child: IconButton(
+      onPressed: onPressed, tooltip: tooltip,
+      icon: animate
+          ? AnimatedSwitcher(
+              duration: const Duration(milliseconds: 380),
+              switchInCurve: Curves.elasticOut,
+              transitionBuilder: (child, a) => ScaleTransition(scale: a, child: child),
+              child: Icon(icon, key: ValueKey(icon), size: 20, color: color),
+            )
+          : Icon(icon, size: 20, color: color),
+      constraints: const BoxConstraints.tightFor(width: 40, height: 40), padding: EdgeInsets.zero,
+    ),
   );
 }
 
@@ -150,19 +164,19 @@ class TravelRoseButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final IconData? icon;
   @override
-  Widget build(BuildContext context) => Opacity(
+  Widget build(BuildContext context) => Pressable(
+    onTap: onPressed,
+    scale: .95,
+    child: Opacity(
     opacity: onPressed == null ? .5 : 1,
     child: DecoratedBox(
       decoration: BoxDecoration(gradient: travelRoseGradient, borderRadius: BorderRadius.circular(10)),
-      child: Material(type: MaterialType.transparency, child: InkWell(
-        onTap: onPressed, borderRadius: BorderRadius.circular(10),
-        child: Padding(padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15), child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+      child: Semantics(button: true, enabled: onPressed != null, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15), child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
           if (icon != null) ...[Icon(icon, size: 18, color: Colors.white), const SizedBox(width: 8)],
           Flexible(child: Text(label, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700))),
-        ])),
-      )),
+        ]))),
     ),
-  );
+  ));
 }
 
 /// Small white label pill shown on top of a photo-like card.

@@ -1,4 +1,6 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'firebase_options.dart';
@@ -23,6 +25,7 @@ import 'travel_home_page.dart';
 import 'travel_journey_pages.dart';
 import 'travel_search.dart';
 import 'travel_store.dart';
+import 'travel_motion.dart';
 import 'travel_ui.dart';
 import 'traveler_profile_page.dart';
 import 'wallet_page.dart';
@@ -85,6 +88,7 @@ class UbTransitApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     title: 'UB Smart Transit',
     debugShowCheckedModeBanner: false,
+    scrollBehavior: const SmoothScrollBehavior(),
     theme: ThemeData(
       useMaterial3: true,
       colorScheme: ColorScheme.fromSeed(
@@ -93,7 +97,15 @@ class UbTransitApp extends StatelessWidget {
         surface: travelCream,
       ),
       scaffoldBackgroundColor: travelCream,
-      splashFactory: InkSparkle.splashFactory,
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: const Color(0x0A000000),
+      pageTransitionsTheme: PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+        },
+      ),
       textTheme: ThemeData.light().textTheme.apply(
         bodyColor: travelInk,
         displayColor: travelInk,
@@ -268,7 +280,10 @@ class _TransitShellState extends State<TransitShell> {
   String _cityOrigin = 'dragon', _cityDestination = 'sukhbaatar';
   String _t(String mn, String en) =>
       travelText(widget.travelStore.english, mn, en);
-  void _select(int index) => setState(() => _tab = index);
+  void _select(int index) {
+    if (index != _tab) HapticFeedback.selectionClick();
+    setState(() => _tab = index);
+  }
   void _open(Widget page) =>
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
   void _openTransitApi() =>
@@ -507,7 +522,7 @@ class _TransitShellState extends State<TransitShell> {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
-          child: IndexedStack(
+          child: FadeIndexedStack(
             index: _tab,
             children: [
               DiscoveryPage(
@@ -600,19 +615,13 @@ class _TransitShellState extends State<TransitShell> {
                   NavigationDestination(
                     key: const ValueKey('tab-map'),
                     icon: const Icon(Icons.map_outlined, color: travelMuted),
-                    selectedIcon: const Icon(
-                      Icons.map_rounded,
-                      color: travelRose,
-                    ),
+                    selectedIcon: const BounceIcon(icon: Icons.map_rounded, color: travelRose, selected: true),
                     label: _t('Газрын зураг', 'Map'),
                   ),
                   NavigationDestination(
                     key: const ValueKey('tab-routes'),
                     icon: const Icon(Icons.route_outlined, color: travelMuted),
-                    selectedIcon: const Icon(
-                      Icons.route_rounded,
-                      color: travelRose,
-                    ),
+                    selectedIcon: const BounceIcon(icon: Icons.route_rounded, color: travelRose, selected: true),
                     label: _t('Чиглэл', 'Routes'),
                   ),
                   NavigationDestination(
@@ -621,19 +630,13 @@ class _TransitShellState extends State<TransitShell> {
                       Icons.account_balance_wallet_outlined,
                       color: travelMuted,
                     ),
-                    selectedIcon: const Icon(
-                      Icons.account_balance_wallet_rounded,
-                      color: travelRose,
-                    ),
+                    selectedIcon: const BounceIcon(icon: Icons.account_balance_wallet_rounded, color: travelRose, selected: true),
                     label: _t('Хэтэвч', 'Wallet'),
                   ),
                   NavigationDestination(
                     key: const ValueKey('tab-activity'),
                     icon: const Icon(Icons.history_rounded, color: travelMuted),
-                    selectedIcon: const Icon(
-                      Icons.history_rounded,
-                      color: travelRose,
-                    ),
+                    selectedIcon: const BounceIcon(icon: Icons.history_rounded, color: travelRose, selected: true),
                     label: _t('Идэвх', 'Activity'),
                   ),
                   NavigationDestination(
@@ -642,10 +645,7 @@ class _TransitShellState extends State<TransitShell> {
                       Icons.person_outline_rounded,
                       color: travelMuted,
                     ),
-                    selectedIcon: const Icon(
-                      Icons.person_rounded,
-                      color: travelRose,
-                    ),
+                    selectedIcon: const BounceIcon(icon: Icons.person_rounded, color: travelRose, selected: true),
                     label: _t('Профайл', 'Profile'),
                   ),
                 ],
@@ -716,7 +716,7 @@ class _SectionHub extends StatelessWidget {
           ),
           const Divider(height: 1, color: travelBorder),
           Expanded(
-            child: IndexedStack(index: selected, children: [first, second]),
+            child: FadeIndexedStack(index: selected, children: [first, second]),
           ),
         ],
       ),
@@ -729,8 +729,13 @@ class _SectionHub extends StatelessWidget {
       button: true,
       selected: active,
       child: InkWell(
-        onTap: () => onSelected(value),
-        child: Container(
+        onTap: () {
+          if (!active) HapticFeedback.selectionClick();
+          onSelected(value);
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
           padding: const EdgeInsets.only(top: 12, bottom: 10),
           decoration: BoxDecoration(
             border: Border(

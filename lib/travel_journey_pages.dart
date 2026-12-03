@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'travel_data.dart';
+import 'travel_motion.dart';
 import 'travel_search.dart';
 import 'travel_search_sheet.dart';
 import 'travel_store.dart';
@@ -27,7 +28,7 @@ class _TravelJourneysPageState extends State<TravelJourneysPage> {
   Future<void> _filters() async {
     final controller = TextEditingController(text: widget.search.query);
     await showModalBottomSheet<void>(
-      context: context, isScrollControlled: true, showDragHandle: true, backgroundColor: Colors.white,
+      context: context, isScrollControlled: true, showDragHandle: true, backgroundColor: Colors.white, sheetAnimationStyle: travelSheetAnimation,
       builder: (context) => AnimatedBuilder(animation: widget.search, builder: (context, _) => Padding(
         padding: EdgeInsets.fromLTRB(24, 0, 24, MediaQuery.viewInsetsOf(context).bottom + 24),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -111,7 +112,7 @@ class _TravelJourneysPageState extends State<TravelJourneysPage> {
         const SizedBox(height: 18),
         if (results.isEmpty) _EmptyJourneys(english: _english, onReset: () {
           widget.search.configure(originId: 'ub', destinationId: null, date: widget.search.date);
-        }) else for (final journey in results) Padding(padding: const EdgeInsets.only(bottom: 28), child: TravelJourneyCard(journey: journey, store: widget.store, date: widget.search.date, fastest: widget.search.sort == TravelSort.fastest && results.length > 1 && journey == results.first)),
+        }) else for (final (i, journey) in results.indexed) FadeInUp(key: ValueKey('journey-${journey.id}-${widget.search.sort.name}'), index: i, child: Padding(padding: const EdgeInsets.only(bottom: 28), child: TravelJourneyCard(journey: journey, store: widget.store, date: widget.search.date, fastest: widget.search.sort == TravelSort.fastest && results.length > 1 && journey == results.first))),
         TravelSampleNotice(english: _english),
         const SizedBox(height: 12),
         Text(_t('Үнэ: бусад тээвэрт нэг хүний, автомашинд бүтэн машины жишээ дүн. Суудал болон захиалгын боломжийг шалгахгүй.', 'Fares are per person; car prices are per vehicle. Seat availability is not checked.'), style: const TextStyle(fontSize: 11, color: travelMuted, height: 1.5)),
@@ -136,30 +137,29 @@ class _HeartButton extends StatelessWidget {
   Widget build(BuildContext context) => IconButton(
     onPressed: onPressed,
     tooltip: saved ? travelText(english, 'Хадгалснаас хасах', 'Remove from saved') : travelText(english, 'Аяллыг хадгалах', 'Save journey'),
-    icon: Stack(alignment: Alignment.center, children: [
-      Icon(Icons.favorite_rounded, size: 26, color: saved ? travelRose : Colors.black.withValues(alpha: .45)),
-      const Icon(Icons.favorite_border_rounded, size: 26, color: Colors.white),
-    ]),
+    icon: AnimatedHeart(saved: saved),
   );
 }
 
 class TravelJourneyCard extends StatelessWidget {
-  const TravelJourneyCard({super.key, required this.journey, required this.store, required this.date, this.fastest = false});
+  const TravelJourneyCard({super.key, required this.journey, required this.store, required this.date, this.fastest = false, this.heroPrefix = 'journey-'});
   final TravelJourney journey;
   final TravelStore store;
   final DateTime date;
   final bool fastest;
+  /// Distinguishes cards for the same journey on different tabs so their
+  /// hero tags never collide.
+  final String heroPrefix;
 
   @override
   Widget build(BuildContext context) {
     final english = store.english;
     final saved = store.savedJourneyIds.contains(journey.id);
-    return Semantics(button: true, label: '${journey.destination.name(english)} ${travelModeName(journey.mode, english)}', child: InkWell(
-      borderRadius: BorderRadius.circular(16),
-      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => TravelJourneyDetailPage(journey: journey, store: store, date: date))),
+    return Semantics(button: true, label: '${journey.destination.name(english)} ${travelModeName(journey.mode, english)}', child: Pressable(
+      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => TravelJourneyDetailPage(journey: journey, store: store, date: date, heroTag: '$heroPrefix${journey.id}'))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         AspectRatio(aspectRatio: 1.7, child: ClipRRect(borderRadius: BorderRadius.circular(16), child: Stack(children: [
-          Positioned.fill(child: SteppeLandscape(variant: travelPlaceVariant(journey.destinationId))),
+          Positioned.fill(child: Hero(tag: '$heroPrefix${journey.id}', child: SteppeLandscape(variant: travelPlaceVariant(journey.destinationId)))),
           if (fastest) Positioned(left: 12, top: 12, child: TravelBadge(label: travelText(english, 'Хамгийн хурдан', 'Fastest'))),
           Positioned(right: 4, top: 4, child: _HeartButton(saved: saved, english: english, onPressed: store.isSaving ? null : () => _toggleSave(context, store, journey))),
           Positioned(left: 12, bottom: 12, child: Container(
@@ -209,7 +209,7 @@ class SavedJourneysPage extends StatelessWidget {
         const SizedBox(height: 22),
         Align(alignment: Alignment.centerLeft, child: FilledButton(onPressed: onExplore, style: FilledButton.styleFrom(backgroundColor: travelInk), child: Text(travelText(english, 'Аялал хайх', 'Start exploring')))),
       ] else ...[
-        for (final journey in saved) Padding(padding: const EdgeInsets.only(bottom: 28), child: TravelJourneyCard(journey: journey, store: store, date: DateUtilsWithoutMaterial.today())),
+        for (final (i, journey) in saved.indexed) FadeInUp(key: ValueKey('saved-${journey.id}'), index: i, child: Padding(padding: const EdgeInsets.only(bottom: 28), child: TravelJourneyCard(journey: journey, store: store, date: DateUtilsWithoutMaterial.today(), heroPrefix: 'saved-'))),
         TravelSampleNotice(english: english),
       ],
       const SizedBox(height: 20),
@@ -219,10 +219,11 @@ class SavedJourneysPage extends StatelessWidget {
 }
 
 class TravelJourneyDetailPage extends StatelessWidget {
-  const TravelJourneyDetailPage({super.key, required this.journey, required this.store, required this.date});
+  const TravelJourneyDetailPage({super.key, required this.journey, required this.store, required this.date, this.heroTag});
   final TravelJourney journey;
   final TravelStore store;
   final DateTime date;
+  final String? heroTag;
 
   String? get _operatorUrl => switch (journey.mode) {
     TravelMode.bus => 'https://eticket.transdep.mn/',
@@ -249,16 +250,21 @@ class TravelJourneyDetailPage extends StatelessWidget {
       backgroundColor: Colors.white,
       body: CustomScrollView(slivers: [
         SliverAppBar(
-          expandedHeight: 300, pinned: true, backgroundColor: Colors.white, surfaceTintColor: Colors.transparent, automaticallyImplyLeading: false,
+          expandedHeight: 300, pinned: true, stretch: true, backgroundColor: Colors.white, surfaceTintColor: Colors.transparent, automaticallyImplyLeading: false,
           leading: Padding(padding: const EdgeInsets.all(8), child: TravelCircleButton(icon: Icons.arrow_back_rounded, tooltip: travelText(english, 'Буцах', 'Back'), onPressed: () => Navigator.of(context).maybePop())),
           actions: [Padding(padding: const EdgeInsets.all(8), child: TravelCircleButton(
-            icon: saved ? Icons.favorite_rounded : Icons.favorite_border_rounded, color: saved ? travelRose : travelInk,
+            icon: saved ? Icons.favorite_rounded : Icons.favorite_border_rounded, color: saved ? travelRose : travelInk, animate: true,
             tooltip: saved ? travelText(english, 'Хадгалснаас хасах', 'Remove from saved') : travelText(english, 'Аяллыг хадгалах', 'Save journey'),
             onPressed: store.isSaving ? null : () => _toggleSave(context, store, journey),
           ))],
-          flexibleSpace: FlexibleSpaceBar(background: SteppeLandscape(variant: travelPlaceVariant(journey.destinationId))),
+          flexibleSpace: FlexibleSpaceBar(
+            stretchModes: const [StretchMode.zoomBackground],
+            background: heroTag == null
+                ? SteppeLandscape(variant: travelPlaceVariant(journey.destinationId))
+                : Hero(tag: heroTag!, child: SteppeLandscape(variant: travelPlaceVariant(journey.destinationId))),
+          ),
         ),
-        SliverToBoxAdapter(child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 640), child: Padding(padding: const EdgeInsets.fromLTRB(24, 24, 24, 32), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SliverToBoxAdapter(child: FadeInUp(index: 2, child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 640), child: Padding(padding: const EdgeInsets.fromLTRB(24, 24, 24, 32), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('${journey.origin.name(english)} → ${journey.destination.name(english)}', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, height: 1.2, letterSpacing: -.5)),
           const SizedBox(height: 8),
           Text('${travelModeName(journey.mode, english)} · ${journey.durationLabel(english)} · ${travelPlaceTagline(journey.destinationId, english)}', style: const TextStyle(fontSize: 15, color: travelMuted)),
@@ -291,7 +297,7 @@ class TravelJourneyDetailPage extends StatelessWidget {
           TravelSampleNotice(english: english),
           const SizedBox(height: 16),
           Text(travelText(english, 'Энэ апп тасалбар захиалахгүй. Операторын сайтаас бодит хуваарь болон төлбөрийн нөхцөлийг шалгана.', 'This app does not book tickets. Check actual schedules and payment terms on the operator website.'), style: const TextStyle(fontSize: 12, color: travelMuted, height: 1.5)),
-        ]))))),
+        ])))))),
       ]),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: travelBorder))),

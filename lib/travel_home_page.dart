@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'travel_data.dart';
+import 'travel_motion.dart';
 import 'travel_search.dart';
 import 'travel_search_sheet.dart';
 import 'travel_store.dart';
@@ -96,10 +97,10 @@ class _TravelHomePageState extends State<TravelHomePage> {
           const Icon(Icons.travel_explore_rounded, size: 44, color: travelMuted), const SizedBox(height: 14),
           Text(_t('Энэ тээврээр жишээ аялал алга', 'No sample trips for this transport'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
         ])),
-        for (var i = 0; i < destinations.length; i++) Padding(padding: const EdgeInsets.only(bottom: 30), child: _DestinationCard(
+        for (var i = 0; i < destinations.length; i++) FadeInUp(key: ValueKey('dest-${destinations[i].place.id}-${_mode?.name}'), index: i, child: Padding(padding: const EdgeInsets.only(bottom: 30), child: _DestinationCard(
           destination: destinations[i], english: _english, favourite: i < 2 && _mode == null,
           onTap: () => widget.onSearch(_originId, destinations[i].place.id, _mode, _date),
-        )),
+        ))),
         TravelSampleNotice(english: _english),
       ])),
     ])));
@@ -118,8 +119,8 @@ class _DestinationCard extends StatelessWidget {
     final place = destination.place;
     final fastest = destination.fastest;
     final cheapest = destination.cheapest;
-    return Semantics(button: true, label: place.name(english), child: InkWell(
-      onTap: onTap, borderRadius: BorderRadius.circular(16),
+    return Semantics(button: true, label: place.name(english), child: Pressable(
+      onTap: onTap,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         AspectRatio(aspectRatio: 1.08, child: ClipRRect(borderRadius: BorderRadius.circular(16), child: Stack(children: [
           Positioned.fill(child: SteppeLandscape(variant: travelPlaceVariant(place.id))),

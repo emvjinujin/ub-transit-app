@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'discovery_data.dart';
 import 'map_source.dart';
 import 'transit_data.dart';
+import 'travel_motion.dart';
 import 'travel_store.dart';
 import 'travel_ui.dart';
 
@@ -615,11 +616,27 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
             ),
           ],
         ),
-        _PlaceCard(
-          place: place,
-          store: widget.store,
-          onOpen: () => _open(place),
-          compact: true,
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 280),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          transitionBuilder: (child, animation) => FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, .15),
+                end: Offset.zero,
+              ).animate(animation),
+              child: child,
+            ),
+          ),
+          child: _PlaceCard(
+            key: ValueKey(place.id),
+            place: place,
+            store: widget.store,
+            onOpen: () => _open(place),
+            compact: true,
+          ),
         ),
         const SizedBox(height: 8),
         Text(
@@ -686,13 +703,17 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
           actionLabel: _t('Шүүлтүүр цэвэрлэх', 'Reset filters'),
           onAction: _reset,
         ),
-      for (final place in places)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 26),
-          child: _PlaceCard(
-            place: place,
-            store: widget.store,
-            onOpen: () => _open(place),
+      for (final (i, place) in places.indexed)
+        FadeInUp(
+          key: ValueKey('place-${place.id}'),
+          index: i,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 26),
+            child: _PlaceCard(
+              place: place,
+              store: widget.store,
+              onOpen: () => _open(place),
+            ),
           ),
         ),
       const SizedBox(height: 6),
@@ -723,6 +744,7 @@ Future<void> showDiscoveryPlaceDetails(
     useSafeArea: true,
     showDragHandle: true,
     backgroundColor: travelCream,
+    sheetAnimationStyle: travelSheetAnimation,
     builder: (context) => _PlaceDetailsSheet(
       place: place,
       store: store,
@@ -1120,6 +1142,7 @@ class SavedPlacesPage extends StatelessWidget {
 
 class _PlaceCard extends StatelessWidget {
   const _PlaceCard({
+    super.key,
     required this.place,
     required this.store,
     required this.onOpen,
@@ -1134,9 +1157,9 @@ class _PlaceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final english = store.english;
     if (compact) {
-      return InkWell(
+      return Pressable(
         onTap: onOpen,
-        borderRadius: BorderRadius.circular(14),
+        scale: .98,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Row(
@@ -1181,9 +1204,8 @@ class _PlaceCard extends StatelessWidget {
         ),
       );
     }
-    return InkWell(
+    return Pressable(
       onTap: onOpen,
-      borderRadius: BorderRadius.circular(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1341,28 +1363,14 @@ class _SavePlaceButton extends StatelessWidget {
         tooltip: label,
         onPressed: store.isSaving ? null : toggle,
         constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-        icon: Stack(
-          alignment: Alignment.center,
-          children: [
-            Icon(
-              Icons.favorite_rounded,
-              size: 26,
-              color: saved ? travelRose : Colors.black.withValues(alpha: .4),
-            ),
-            const Icon(Icons.favorite_border_rounded, size: 26, color: Colors.white),
-          ],
-        ),
+        icon: AnimatedHeart(saved: saved),
       );
     }
     return IconButton(
       tooltip: label,
       onPressed: store.isSaving ? null : toggle,
       constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-      icon: Icon(
-        saved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-        color: saved ? travelRose : travelInk,
-        size: 22,
-      ),
+      icon: AnimatedHeart(saved: saved, size: 22, overlay: false),
     );
   }
 }

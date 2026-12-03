@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'travel_data.dart';
+import 'travel_motion.dart';
 import 'travel_search.dart';
 import 'travel_ui.dart';
 
@@ -23,6 +24,7 @@ Future<TravelSearchSelection?> showTravelSearchSheet(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
+  sheetAnimationStyle: travelSheetAnimation,
   backgroundColor: travelSoft,
   shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
   builder: (context) => FractionallySizedBox(heightFactor: .94, child: _TravelSearchFlow(english: english, origin: originId, destination: destinationId, date: date)),
@@ -158,8 +160,7 @@ class _TravelSearchFlowState extends State<_TravelSearchFlow> {
 
   Widget _placeTile(String? id, String label, int variant) {
     final selected = _destination == id;
-    return Padding(padding: const EdgeInsets.only(right: 12), child: InkWell(
-      borderRadius: BorderRadius.circular(16),
+    return Padding(padding: const EdgeInsets.only(right: 12), child: Pressable(
       onTap: () => setState(() { _destination = id; _error = null; _step = _Step.from; }),
       child: SizedBox(width: 118, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         AnimatedContainer(
