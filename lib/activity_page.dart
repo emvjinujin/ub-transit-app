@@ -64,30 +64,38 @@ class ActivitySection extends StatelessWidget {
                 Expanded(
                   child: _metric(
                     '${session.history.length}',
-                    _t('Хадгалсан демо', 'Saved demos'),
+                    _t('Дууссан аялал', 'Trips completed'),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: _metric(
                     '$minutes ${_t('мин', 'min')}',
-                    _t('Жишээ нийт хугацаа', 'Sample time total'),
+                    _t('Нийт аялсан хугацаа', 'Total travel time'),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 16),
-            OutlinedButton.icon(
-              onPressed: onSavedPlaces,
-              icon: const Icon(Icons.bookmarks_outlined),
-              label: Text(_t('Хадгалсан газрууд', 'Saved places')),
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: onSavedJourneys,
-              icon: const Icon(Icons.route_outlined),
-              label: Text(
-                _t('Хадгалсан хот хоорондын аялал', 'Saved intercity journeys'),
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: travelBorder),
+              ),
+              child: Column(
+                children: [
+                  _row(
+                    Icons.favorite_border_rounded,
+                    _t('Хадгалсан газрууд', 'Saved places'),
+                    onSavedPlaces,
+                  ),
+                  const Divider(height: 1, indent: 56, color: travelBorder),
+                  _row(
+                    Icons.route_outlined,
+                    _t('Хадгалсан хот хоорондын аялал', 'Saved intercity journeys'),
+                    onSavedJourneys,
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 22),
@@ -148,12 +156,23 @@ class ActivitySection extends StatelessWidget {
       );
     },
   );
+  Widget _row(IconData icon, String label, VoidCallback onTap) => ListTile(
+    onTap: onTap,
+    minTileHeight: 56,
+    contentPadding: const EdgeInsets.symmetric(horizontal: Space.lg),
+    leading: Icon(icon, color: travelInk),
+    title: Text(
+      label,
+      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+    ),
+    trailing: const Icon(Icons.chevron_right_rounded, color: travelMuted),
+  );
+
   Widget _metric(String value, String label) => Container(
-    padding: const EdgeInsets.all(18),
+    padding: const EdgeInsets.all(Space.lg),
     decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: travelBorder),
+      color: travelSoft,
+      borderRadius: BorderRadius.circular(16),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -161,12 +180,12 @@ class ActivitySection extends StatelessWidget {
         Text(
           value,
           style: const TextStyle(
-            color: travelBlue,
-            fontWeight: FontWeight.w800,
-            fontSize: 25,
+            color: travelInk,
+            fontWeight: FontWeight.w700,
+            fontSize: 22,
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: Space.xs),
         Text(label, style: const TextStyle(fontSize: 12, color: travelMuted)),
       ],
     ),

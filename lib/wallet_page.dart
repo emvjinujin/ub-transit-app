@@ -9,7 +9,7 @@ import 'app_store.dart';
 const _purple = Color(0xFF1769FF);
 const _ink = Color(0xFF222222);
 const _muted = Color(0xFF6A6A6A);
-const _lavender = Color(0xFFFFFFFF);
+const _lavender = Color(0xFFF4F5F7);
 
 class WalletPage extends StatelessWidget {
   const WalletPage({
@@ -38,13 +38,18 @@ class WalletPage extends StatelessWidget {
     if (context.mounted && result != null) _showResult(context, result);
   }
 
+  Future<void> _changePassengers(BuildContext context, int delta) async {
+    final result = await store.setPassengers(store.passengers + delta);
+    if (context.mounted && !result.success) _showResult(context, result);
+  }
+
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: store,
     builder: (context, _) => SafeArea(
       bottom: false,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
@@ -53,33 +58,15 @@ class WalletPage extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    IconButton(
-                      onPressed: onMenu,
-                      tooltip: 'Цэс',
-                      icon: const Icon(Icons.menu_rounded, color: _ink),
-                    ),
-                    const SizedBox(width: 6),
                     const Expanded(
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.directions_bus_rounded,
-                            color: _purple,
-                            size: 25,
-                          ),
-                          SizedBox(width: 7),
-                          Flexible(
-                            child: Text(
-                              'UB Transit',
-                              style: TextStyle(
-                                color: _purple,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 22,
-                                letterSpacing: -0.8,
-                              ),
-                            ),
-                          ),
-                        ],
+                      child: Text(
+                        'Хэтэвч',
+                        style: TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.w700,
+                          color: _ink,
+                          letterSpacing: -0.5,
+                        ),
                       ),
                     ),
                     IconButton(
@@ -104,24 +91,14 @@ class WalletPage extends StatelessWidget {
                         color: _ink,
                       ),
                     ),
+                    IconButton(
+                      onPressed: onMenu,
+                      tooltip: 'Цэс',
+                      icon: const Icon(Icons.menu_rounded, color: _ink),
+                    ),
                   ],
                 ),
-                const SizedBox(height: 24),
-                const Text(
-                  'Хэтэвч',
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w800,
-                    color: _ink,
-                    letterSpacing: -0.6,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                const Text(
-                  'Хотын аялал таны гар утсанд',
-                  style: TextStyle(color: _muted, fontSize: 14),
-                ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
                 if (store.recoveryNotice != null) ...[
                   _Notice(
                     text: store.recoveryNotice!,
@@ -136,22 +113,126 @@ class WalletPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                 ],
+                // Balance card
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFF2F7BFF), Color(0xFF0F4FD6)],
+                    ),
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x331769FF),
+                        blurRadius: 24,
+                        offset: Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.account_balance_wallet_rounded,
+                            color: Colors.white70,
+                            size: 18,
+                          ),
+                          const SizedBox(width: 8),
+                          const Expanded(
+                            child: Text(
+                              'Үлдэгдэл',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: .18),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: const Text(
+                              'ДЕМО',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: .8,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          formatTugrik(store.balance),
+                          style: const TextStyle(
+                            fontSize: 36,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                            letterSpacing: -1,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Энэ төхөөрөмж дээрх туршилтын хэтэвч',
+                        style: TextStyle(color: Colors.white70, fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+                // Labelled quick actions
+                Row(
+                  children: [
+                    _WalletAction(
+                      icon: Icons.add_rounded,
+                      label: 'Цэнэглэх',
+                      onTap: store.isSaving ? null : () => _moneySheet(context),
+                    ),
+                    _WalletAction(
+                      icon: Icons.swap_horiz_rounded,
+                      label: 'Шилжүүлэх',
+                      onTap: store.isSaving
+                          ? null
+                          : () => _moneySheet(context, transfer: true),
+                    ),
+                    _WalletAction(
+                      icon: Icons.credit_card_rounded,
+                      label: 'Картууд',
+                      onTap: onCards,
+                    ),
+                    _WalletAction(
+                      icon: Icons.receipt_long_rounded,
+                      label: 'Түүх',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => HistoryPage(store: store),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                // Ride QR card
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(26),
-                    border: Border.all(
-                      color: _purple.withValues(alpha: 0.55),
-                      width: 1.2,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: _purple.withValues(alpha: 0.06),
-                        blurRadius: 24,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: const Color(0xFFEBEBEB)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -160,72 +241,23 @@ class WalletPage extends StatelessWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              'Демо үлдэгдэл',
-                              style: TextStyle(color: _muted, fontSize: 13),
+                              'Зорчих QR',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                                color: _ink,
+                              ),
                             ),
                           ),
                           _DemoBadge(),
                         ],
                       ),
-                      const SizedBox(height: 5),
-                      Text(
-                        formatTugrik(store.balance),
-                        style: const TextStyle(
-                          fontSize: 34,
-                          fontWeight: FontWeight.w800,
-                          color: _ink,
-                          letterSpacing: -1.2,
-                        ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Зөвхөн туршилт · бодит төлбөрт ашиглахгүй',
+                        style: TextStyle(color: _muted, fontSize: 13),
                       ),
                       const SizedBox(height: 16),
-                      Wrap(
-                        spacing: 10,
-                        runSpacing: 8,
-                        children: [
-                          OutlinedButton.icon(
-                            onPressed: store.isSaving
-                                ? null
-                                : () => _moneySheet(context),
-                            icon: const Icon(Icons.add_rounded, size: 19),
-                            label: const Text('Цэнэглэх'),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: _purple,
-                              side: const BorderSide(color: _purple),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 18,
-                                vertical: 12,
-                              ),
-                            ),
-                          ),
-                          IconButton.outlined(
-                            onPressed: store.isSaving
-                                ? null
-                                : () => _moneySheet(context, transfer: true),
-                            tooltip: 'Демо шилжүүлэг',
-                            style: IconButton.styleFrom(
-                              foregroundColor: _purple,
-                              side: BorderSide(
-                                color: _purple.withValues(alpha: 0.4),
-                              ),
-                            ),
-                            icon: const Icon(Icons.swap_horiz_rounded),
-                          ),
-                          IconButton.outlined(
-                            onPressed: onCards,
-                            tooltip: 'Миний карт',
-                            style: IconButton.styleFrom(
-                              foregroundColor: _purple,
-                              side: BorderSide(
-                                color: _purple.withValues(alpha: 0.4),
-                              ),
-                            ),
-                            icon: const Icon(Icons.credit_card_rounded),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 24),
-                      const Divider(color: _lavender, height: 1),
-                      const SizedBox(height: 22),
                       LayoutBuilder(
                         builder: (context, constraints) => Center(
                           child: Semantics(
@@ -240,7 +272,7 @@ class WalletPage extends StatelessWidget {
                               child: QrImageView(
                                 data: store.demoQrData,
                                 size: math.min(
-                                  194.0,
+                                  184.0,
                                   math.max(100.0, constraints.maxWidth - 24),
                                 ),
                                 backgroundColor: Colors.white,
@@ -258,107 +290,89 @@ class WalletPage extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 13),
-                      const Text(
-                        'ДЕМО QR · ТӨЛБӨРТ АШИГЛАХГҮЙ',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: _purple,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.7,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      const Text(
-                        'Зорчигчийн тоо',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: _muted, fontSize: 13),
-                      ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 20),
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          IconButton.filledTonal(
-                            onPressed: store.isSaving || store.passengers <= 1
-                                ? null
-                                : () async {
-                                    final result = await store.setPassengers(
-                                      store.passengers - 1,
-                                    );
-                                    if (context.mounted && !result.success) {
-                                      _showResult(context, result);
-                                    }
-                                  },
-                            tooltip: 'Зорчигч хасах',
-                            style: IconButton.styleFrom(
-                              backgroundColor: _lavender,
-                              foregroundColor: _purple,
+                          const Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Зорчигч',
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600,
+                                    color: _ink,
+                                  ),
+                                ),
+                                Text(
+                                  'Хамт явах хүний тоо',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: _muted,
+                                  ),
+                                ),
+                              ],
                             ),
-                            icon: const Icon(Icons.remove_rounded),
                           ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 24),
+                          _StepButton(
+                            icon: Icons.remove_rounded,
+                            tooltip: 'Зорчигч хасах',
+                            onTap: store.isSaving || store.passengers <= 1
+                                ? null
+                                : () => _changePassengers(context, -1),
+                          ),
+                          SizedBox(
+                            width: 44,
                             child: Semantics(
                               liveRegion: true,
                               label: '${store.passengers} зорчигч',
                               child: Text(
                                 '${store.passengers}',
+                                textAlign: TextAlign.center,
                                 style: const TextStyle(
-                                  fontSize: 28,
+                                  fontSize: 18,
                                   fontWeight: FontWeight.w700,
                                   color: _ink,
                                 ),
                               ),
                             ),
                           ),
-                          IconButton.filledTonal(
-                            onPressed:
+                          _StepButton(
+                            icon: Icons.add_rounded,
+                            tooltip: 'Зорчигч нэмэх',
+                            onTap:
                                 store.isSaving ||
                                     store.passengers >=
                                         AppStore.maximumPassengers
                                 ? null
-                                : () async {
-                                    final result = await store.setPassengers(
-                                      store.passengers + 1,
-                                    );
-                                    if (context.mounted && !result.success) {
-                                      _showResult(context, result);
-                                    }
-                                  },
-                            tooltip: 'Зорчигч нэмэх',
-                            style: IconButton.styleFrom(
-                              backgroundColor: _lavender,
-                              foregroundColor: _purple,
-                            ),
-                            icon: const Icon(Icons.add_rounded),
+                                : () => _changePassengers(context, 1),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 20),
-                      const Divider(color: _lavender, height: 1),
-                      const SizedBox(height: 16),
-                      Wrap(
-                        alignment: WrapAlignment.spaceBetween,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 12,
-                        runSpacing: 6,
+                      const Divider(height: 32, color: Color(0xFFEBEBEB)),
+                      Row(
                         children: [
-                          Text(
-                            'Демо үнэ · ${formatTugrik(store.farePerPassenger)} / хүн',
-                            style: const TextStyle(color: _muted, fontSize: 12),
+                          Expanded(
+                            child: Text(
+                              'Нийт · ${store.passengers} × ${formatTugrik(store.farePerPassenger)}',
+                              style: const TextStyle(
+                                color: _muted,
+                                fontSize: 14,
+                              ),
+                            ),
                           ),
                           Text(
                             formatTugrik(store.totalFare),
                             style: const TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w800,
-                              color: _purple,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                              color: _ink,
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 16),
                       FilledButton.icon(
                         onPressed: store.isSaving
                             ? null
@@ -371,10 +385,7 @@ class WalletPage extends StatelessWidget {
                         style: FilledButton.styleFrom(
                           backgroundColor: _purple,
                           foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 14,
-                          ),
+                          minimumSize: const Size.fromHeight(52),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
                           ),
@@ -384,7 +395,7 @@ class WalletPage extends StatelessWidget {
                           size: 20,
                         ),
                         label: const Text(
-                          'Демо зорчилт бүртгэх',
+                          'Зорчилт бүртгэх (демо)',
                           textAlign: TextAlign.center,
                         ),
                       ),
@@ -392,48 +403,41 @@ class WalletPage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                const _Notice(
-                  text:
-                      'Сургалтын демо хэтэвч. Цэнэглэлт, шилжүүлэг нь зөвхөн энэ төхөөрөмжид хадгалагдана. Бодит мөнгө, автобусны төлбөртэй холбогдоогүй.',
-                  icon: Icons.science_outlined,
-                ),
-                const SizedBox(height: 12),
                 Container(
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFEDE9F2)),
+                    border: Border.all(color: const Color(0xFFEBEBEB)),
                   ),
                   child: const ExpansionTile(
                     shape: Border(),
                     collapsedShape: Border(),
-                    leading: Icon(Icons.verified_user_outlined, color: _purple),
+                    leading: Icon(Icons.verified_user_outlined, color: _ink),
                     title: Text(
                       'Хөнгөлөлттэй зорчих эрх',
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    childrenPadding: EdgeInsets.fromLTRB(18, 0, 18, 18),
+                    subtitle: Text(
+                      'Оюутан, ахмад настан',
+                      style: TextStyle(fontSize: 12, color: _muted),
+                    ),
+                    childrenPadding: EdgeInsets.fromLTRB(16, 0, 16, 16),
                     children: [
                       Text(
-                        'Оюутан, ахмад настан болон бусад хөнгөлөлтийг шалгах үйлчилгээг дараагийн хувилбарт холбоно. Энэ демо нь эрх баталгаажуулахгүй, бүх зорчилт жишээ үнээр тооцогдоно.',
+                        'Хөнгөлөлт шалгах үйлчилгээг дараагийн хувилбарт холбоно. Одоогоор бүх зорчилт жишээ үнээр тооцогдоно.',
                         style: TextStyle(color: _muted, height: 1.5),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 10),
-                TextButton.icon(
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => HistoryPage(store: store),
-                    ),
-                  ),
-                  icon: const Icon(Icons.history_rounded, size: 20),
-                  label: const Text('Гүйлгээний түүх харах'),
-                  style: TextButton.styleFrom(foregroundColor: _purple),
+                const SizedBox(height: 16),
+                const _Notice(
+                  text:
+                      'Туршилтын хэтэвч. Цэнэглэлт, шилжүүлэг зөвхөн энэ төхөөрөмжид хадгалагдана. Бодит мөнгө, автобусны төлбөртэй холбогдоогүй.',
+                  icon: Icons.science_outlined,
                 ),
               ],
             ),
@@ -441,6 +445,80 @@ class WalletPage extends StatelessWidget {
         ),
       ),
     ),
+  );
+}
+
+/// Round icon with a label underneath, as in banking apps.
+class _WalletAction extends StatelessWidget {
+  const _WalletAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: Semantics(
+      button: true,
+      label: label,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                decoration: const BoxDecoration(
+                  color: _lavender,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  icon,
+                  color: onTap == null ? _muted : _ink,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: _ink,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _StepButton extends StatelessWidget {
+  const _StepButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: tooltip,
+    onPressed: onTap,
+    style: IconButton.styleFrom(
+      side: const BorderSide(color: Color(0xFFDDDDDD)),
+      foregroundColor: _ink,
+      disabledForegroundColor: const Color(0xFFCCCCCC),
+    ),
+    icon: Icon(icon, size: 20),
   );
 }
 
@@ -482,13 +560,13 @@ class _Notice extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 19, color: _purple),
+        Icon(icon, size: 18, color: _muted),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
             text,
             style: const TextStyle(
-              color: Color(0xFF71617E),
+              color: _muted,
               fontSize: 12,
               height: 1.5,
             ),

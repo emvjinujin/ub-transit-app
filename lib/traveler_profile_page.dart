@@ -123,7 +123,7 @@ class _TravelerProfilePageState extends State<TravelerProfilePage> {
         child: SafeArea(
           top: true,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(22, 24, 22, 32),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 640),
@@ -131,40 +131,21 @@ class _TravelerProfilePageState extends State<TravelerProfilePage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _t('ТАНЫ АЯЛАЛ', 'YOUR JOURNEY'),
+                      _t('Профайл', 'Profile'),
                       style: const TextStyle(
-                        color: _muted,
-                        fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        letterSpacing: 2.3,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      _t('Таны профайл', 'Your profile'),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 32,
-                        letterSpacing: -.6,
-                        height: 1.15,
+                        fontSize: 28,
+                        letterSpacing: -.5,
                         color: _forest,
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    Text(
-                      _t(
-                        'Хэлээ сонгоод, дараагийн аяллаа өөртөө тохируулаарай.',
-                        'Choose your language and make your next journey your own.',
-                      ),
-                      style: const TextStyle(color: _muted, height: 1.6),
-                    ),
-                    const SizedBox(height: 26),
+                    const SizedBox(height: 20),
                     if (widget.auth != null) ...[
                       PhoneAccountPanel(
                         controller: widget.auth!,
                         english: widget.store.english,
                       ),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 16),
                     ],
                     Container(
                       width: double.infinity,
@@ -206,7 +187,7 @@ class _TravelerProfilePageState extends State<TravelerProfilePage> {
                                     size: 36,
                                   ),
                           ),
-                          const SizedBox(height: 18),
+                          const SizedBox(height: 16),
                           Text(
                             hasName
                                 ? _t('Сайн уу, $name', 'Hello, $name')
@@ -254,7 +235,7 @@ class _TravelerProfilePageState extends State<TravelerProfilePage> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 16),
                     _surface(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -263,7 +244,7 @@ class _TravelerProfilePageState extends State<TravelerProfilePage> {
                             Icons.language_rounded,
                             _t('Аппын хэл', 'App language'),
                           ),
-                          const SizedBox(height: 18),
+                          const SizedBox(height: 16),
                           LayoutBuilder(
                             builder: (context, constraints) {
                               final narrow = constraints.maxWidth < 290;
@@ -342,14 +323,14 @@ class _TravelerProfilePageState extends State<TravelerProfilePage> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 16),
                     ActivitySection(
                       session: widget.session,
                       english: widget.store.english,
                       onSavedPlaces: widget.onSavedPlaces ?? () {},
                       onSavedJourneys: widget.onSavedJourneys ?? () {},
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 16),
                     _surface(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -373,7 +354,7 @@ class _TravelerProfilePageState extends State<TravelerProfilePage> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 26),
+                    const SizedBox(height: 24),
                     _sectionHeader(
                       Icons.phone_iphone_rounded,
                       _t('Энэ төхөөрөмж дээр', 'On this device'),
