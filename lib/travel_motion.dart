@@ -78,6 +78,12 @@ class _FadeInUpState extends State<FadeInUp> with SingleTickerProviderStateMixin
   late final Animation<double> _t = CurvedAnimation(parent: _c, curve: Interval(_delay / (520 + _delay), 1, curve: Curves.easeOutCubic));
 
   @override
+  void initState() {
+    super.initState();
+    _t; // starts the entrance animation before the first build
+  }
+
+  @override
   void dispose() {
     _c.dispose();
     super.dispose();
@@ -96,7 +102,7 @@ class _FadeInUpState extends State<FadeInUp> with SingleTickerProviderStateMixin
 
 /// A heart that pops when it becomes filled.
 class AnimatedHeart extends StatefulWidget {
-  const AnimatedHeart({super.key, required this.saved, this.size = 26, this.overlay = true, this.color = const Color(0xFFFF385C), this.outline = const Color(0xFF222222)});
+  const AnimatedHeart({super.key, required this.saved, this.size = 26, this.overlay = true, this.color = const Color(0xFF1769FF), this.outline = const Color(0xFF222222)});
   final bool saved;
   final double size;
   final bool overlay;

@@ -7,7 +7,7 @@ import 'app_store.dart';
 import 'map_source.dart';
 import 'transit_data.dart';
 
-const _purple = Color(0xFFFF385C);
+const _purple = Color(0xFF1769FF);
 const _muted = Color(0xFF756D80);
 
 class DemoNotice extends StatelessWidget {

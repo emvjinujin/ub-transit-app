@@ -10,7 +10,7 @@ import 'phone_auth_page.dart';
 
 const _forest = Color(0xFF222222);
 const _ivory = Color(0xFFFFFFFF);
-const _lime = Color(0xFFFFF0F3);
+const _lime = Color(0xFFEAF1FF);
 const _muted = Color(0xFF6A6A6A);
 
 bool _canSyncNickname(PhoneAuthController? auth) =>

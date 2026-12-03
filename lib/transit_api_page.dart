@@ -312,7 +312,7 @@ class _ApiIntro extends StatelessWidget {
           const Icon(
             Icons.alt_route_rounded,
             size: 32,
-            color: Color(0xFFFFC2CD),
+            color: Color(0xFFB8D2FF),
           ),
           const SizedBox(width: 14),
           Expanded(

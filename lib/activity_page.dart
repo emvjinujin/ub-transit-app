@@ -56,7 +56,7 @@ class ActivityPage extends StatelessWidget {
                 ),
                 leading: const Icon(
                   Icons.route_rounded,
-                  color: Color(0xFFFFC2CD),
+                  color: Color(0xFFB8D2FF),
                 ),
                 title: Text(
                   _t('Тээврийн API', 'Transit API'),

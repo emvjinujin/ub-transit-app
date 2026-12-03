@@ -572,37 +572,47 @@ class _TransitShellState extends State<TransitShell> {
           ),
         ),
       ),
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          border: Border(top: BorderSide(color: travelBorder)),
-          boxShadow: [
-            BoxShadow(
-              color: Color(0x0D000000),
-              blurRadius: 10,
-              offset: Offset(0, -2),
-            ),
-          ],
-        ),
+      bottomNavigationBar: ColoredBox(
+        color: Colors.white,
         child: SafeArea(
           top: false,
+          minimum: const EdgeInsets.only(bottom: 8),
           child: Center(
             heightFactor: 1,
-            child: ConstrainedBox(
+            child: Container(
               constraints: const BoxConstraints(maxWidth: 640),
+              margin: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(30),
+                border: Border.all(color: const Color(0x0F000000)),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x1F000000),
+                    blurRadius: 24,
+                    offset: Offset(0, 8),
+                  ),
+                ],
+              ),
+              clipBehavior: Clip.antiAlias,
               child: NavigationBar(
-                height: 66,
+                height: 68,
                 selectedIndex: _tab,
                 onDestinationSelected: _select,
                 backgroundColor: Colors.white,
                 surfaceTintColor: Colors.transparent,
-                indicatorColor: Colors.transparent,
+                elevation: 0,
+                indicatorColor: travelChipGrey,
+                indicatorShape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                animationDuration: const Duration(milliseconds: 380),
                 overlayColor: WidgetStateProperty.all(Colors.transparent),
                 labelBehavior:
                     NavigationDestinationLabelBehavior.alwaysShow,
                 labelTextStyle: WidgetStateProperty.resolveWith(
                   (states) => TextStyle(
-                    fontSize: 10,
+                    fontSize: 11,
                     color: states.contains(WidgetState.selected)
                         ? travelInk
                         : travelMuted,

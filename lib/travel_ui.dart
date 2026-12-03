@@ -13,10 +13,11 @@ const travelInk = Color(0xFF222222);
 const travelMuted = Color(0xFF6A6A6A);
 const travelCream = Color(0xFFFFFFFF);
 const travelSoft = Color(0xFFF7F7F7);
-const travelRose = Color(0xFFFF385C);
-const travelRoseDark = Color(0xFFD70466);
-const travelLime = Color(0xFFFFF0F3);
+const travelRose = Color(0xFF1769FF);
+const travelRoseDark = Color(0xFF0F4FD6);
+const travelLime = Color(0xFFEAF1FF);
 const travelBorder = Color(0xFFEBEBEB);
+const travelChipGrey = Color(0xFFF1F2F4);
 
 const travelCardShadow = [
   BoxShadow(color: Color(0x14000000), blurRadius: 18, offset: Offset(0, 6)),
@@ -26,7 +27,7 @@ const travelCardShadow = [
 const travelRoseGradient = LinearGradient(
   begin: Alignment.centerLeft,
   end: Alignment.centerRight,
-  colors: [Color(0xFFE61E4D), Color(0xFFE31C5F), Color(0xFFD70466)],
+  colors: [Color(0xFF2F7BFF), Color(0xFF1E6BFF), Color(0xFF0F4FD6)],
 );
 
 String travelText(bool english, String mn, String en) => english ? en : mn;
@@ -100,34 +101,158 @@ class TravelSampleNotice extends StatelessWidget {
   );
 }
 
-/// Underlined icon tabs, like a category bar on a stays app.
+/// Soft grey chip used for filters and categories.
+class TravelChip extends StatelessWidget {
+  const TravelChip({super.key, required this.label, required this.onTap, this.icon, this.selected = false, this.dropdown = false});
+  final String label;
+  final IconData? icon;
+  final bool selected;
+  final bool dropdown;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true, selected: selected, label: label,
+    child: Pressable(
+      onTap: onTap, scale: .94,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220), curve: Curves.easeOutCubic,
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(color: selected ? travelInk : travelChipGrey, borderRadius: BorderRadius.circular(12)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (icon != null) ...[Icon(icon, size: 18, color: selected ? Colors.white : travelInk), const SizedBox(width: 7)],
+          Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: selected ? Colors.white : travelInk)),
+          if (dropdown) ...[const SizedBox(width: 4), Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: selected ? Colors.white : travelInk)],
+        ]),
+      ),
+    ),
+  );
+}
+
+/// Horizontal row of transport chips ("All", bus, train...).
 class TravelModeTabs extends StatelessWidget {
-  const TravelModeTabs({super.key, required this.english, required this.selected, required this.onChanged});
+  const TravelModeTabs({super.key, required this.english, required this.selected, required this.onChanged, this.leading});
   final bool english;
   final TravelMode? selected;
   final ValueChanged<TravelMode?> onChanged;
+  final Widget? leading;
 
   @override
-  Widget build(BuildContext context) {
-    Widget tab(IconData icon, String label, bool active, VoidCallback onTap) => Semantics(
-      button: true, selected: active, label: label,
-      child: InkWell(onTap: onTap, child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const SizedBox(height: 10),
-          Icon(icon, size: 24, color: active ? travelInk : travelMuted),
-          const SizedBox(height: 6),
-          Text(label, style: TextStyle(fontSize: 12, fontWeight: active ? FontWeight.w700 : FontWeight.w500, color: active ? travelInk : travelMuted)),
-          const SizedBox(height: 10),
-          AnimatedContainer(duration: const Duration(milliseconds: 180), height: 2, width: active ? 36 : 0, color: travelInk),
+  Widget build(BuildContext context) => SizedBox(
+    height: 56,
+    child: ListView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(20, 8, 12, 8),
+      children: [
+        if (leading != null) Padding(padding: const EdgeInsets.only(right: 8), child: leading),
+        Padding(padding: const EdgeInsets.only(right: 8), child: TravelChip(label: travelText(english, 'Бүгд', 'All'), icon: Icons.tune_rounded, selected: selected == null, onTap: () => onChanged(null))),
+        for (final mode in TravelMode.values) Padding(padding: const EdgeInsets.only(right: 8), child: TravelChip(label: travelModeName(mode, english), icon: travelModeIcon(mode), selected: selected == mode, onTap: () => onChanged(mode))),
+      ],
+    ),
+  );
+}
+
+/// Floating pill button (e.g. "Map" / "List") hovering over content.
+class TravelFloatingPill extends StatelessWidget {
+  const TravelFloatingPill({super.key, required this.icon, required this.label, required this.onTap, this.dark = false});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool dark;
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true, label: label,
+    child: Pressable(
+      onTap: onTap, scale: .93,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+        decoration: BoxDecoration(
+          color: dark ? travelInk : travelRose,
+          borderRadius: BorderRadius.circular(30),
+          boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 18, offset: Offset(0, 6))],
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 20, color: Colors.white),
+          const SizedBox(width: 8),
+          Text(label, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),
         ]),
-      )),
-    );
-    return SingleChildScrollView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 10), child: Row(children: [
-      tab(Icons.explore_outlined, travelText(english, 'Бүгд', 'All'), selected == null, () => onChanged(null)),
-      for (final mode in TravelMode.values) tab(travelModeIcon(mode), travelModeName(mode, english), selected == mode, () => onChanged(mode)),
-    ]));
+      ),
+    ),
+  );
+}
+
+/// Small dark pill label, e.g. "1 of 9" or a distance tag on a map.
+class TravelDarkPill extends StatelessWidget {
+  const TravelDarkPill({super.key, required this.label});
+  final String label;
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+    decoration: BoxDecoration(color: travelInk.withValues(alpha: .88), borderRadius: BorderRadius.circular(20)),
+    child: Text(label, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+  );
+}
+
+/// White round button used on photos (save, directions...).
+class TravelPhotoButton extends StatelessWidget {
+  const TravelPhotoButton({super.key, required this.child, required this.onPressed, required this.tooltip});
+  final Widget child;
+  final VoidCallback? onPressed;
+  final String tooltip;
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: tooltip,
+    child: Semantics(
+      button: true, label: tooltip,
+      child: Pressable(
+        onTap: onPressed, scale: .88,
+        child: Container(
+          width: 38, height: 38, alignment: Alignment.center,
+          decoration: BoxDecoration(color: Colors.white.withValues(alpha: .95), shape: BoxShape.circle, boxShadow: const [BoxShadow(color: Color(0x26000000), blurRadius: 8, offset: Offset(0, 2))]),
+          child: child,
+        ),
+      ),
+    ),
+  );
+}
+
+/// A tiny painted route map shown in the corner of photo cards.
+class TravelMiniMap extends StatelessWidget {
+  const TravelMiniMap({super.key, this.seed = 0, this.size = 64});
+  final int seed;
+  final double size;
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size, height: size,
+    decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white, width: 2.5), boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 8, offset: Offset(0, 2))]),
+    child: ClipRRect(borderRadius: BorderRadius.circular(10), child: CustomPaint(painter: _MiniMapPainter(seed))),
+  );
+}
+
+class _MiniMapPainter extends CustomPainter {
+  _MiniMapPainter(this.seed);
+  final int seed;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFFEFF2EC));
+    final park = Paint()..color = const Color(0xFFD6E8CF);
+    canvas.drawCircle(Offset(w * (.2 + (seed % 3) * .25), h * .7), w * .28, park);
+    final road = Paint()..color = Colors.white..strokeWidth = 3..style = PaintingStyle.stroke;
+    canvas.drawLine(Offset(0, h * .35), Offset(w, h * (.25 + (seed % 2) * .2)), road);
+    canvas.drawLine(Offset(w * .6, 0), Offset(w * .45, h), road);
+    final a = (seed % 4) * .08;
+    final route = Path()
+      ..moveTo(w * .15, h * (.8 - a))
+      ..cubicTo(w * .3, h * .3, w * .55, h * (.9 - a), w * .7, h * .45)
+      ..quadraticBezierTo(w * .8, h * .2, w * .88, h * (.25 + a));
+    canvas.drawPath(route, Paint()..color = Colors.white..strokeWidth = 5..style = PaintingStyle.stroke..strokeCap = StrokeCap.round);
+    canvas.drawPath(route, Paint()..color = travelRose..strokeWidth = 3..style = PaintingStyle.stroke..strokeCap = StrokeCap.round);
+    canvas.drawCircle(Offset(w * .15, h * (.8 - a)), 3.5, Paint()..color = travelInk);
+    canvas.drawCircle(Offset(w * .88, h * (.25 + a)), 3.5, Paint()..color = travelRose);
   }
+  @override
+  bool shouldRepaint(covariant _MiniMapPainter old) => old.seed != seed;
 }
 
 /// White circular icon button floating over imagery.
