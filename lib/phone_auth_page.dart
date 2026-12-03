@@ -1,7 +1,9 @@
+import 'package:flutter/cupertino.dart' show CupertinoNavigationBar;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'phone_auth.dart';
+import 'phone_auth_hero.dart';
 import 'travel_ui.dart';
 
 class PhoneAuthPage extends StatefulWidget {
@@ -83,6 +85,7 @@ class _PhoneAuthPageState extends State<PhoneAuthPage> {
 
   void _chooseIntent(PhoneAuthIntent intent) {
     if (_auth.isBusy || _intent == intent) return;
+    FocusScope.of(context).unfocus();
     _auth.cancelVerification();
     _code.clear();
     setState(() => _intent = intent);
@@ -122,93 +125,179 @@ class _PhoneAuthPageState extends State<PhoneAuthPage> {
     builder: (context, _) {
       final awaitingCode = _auth.awaitingCode;
       final account = _auth.user;
+      final isIos = Theme.of(context).platform == TargetPlatform.iOS;
+      final canGoBackWithinFlow =
+          account == null && (awaitingCode || _intent != widget.initialIntent);
+      void goBackWithinFlow() {
+        if (_auth.isBusy) return;
+        if (awaitingCode) {
+          _changePhone();
+        } else {
+          _chooseIntent(widget.initialIntent);
+        }
+      }
+
       return PopScope(
-        canPop: !_auth.isBusy,
+        canPop: !_auth.isBusy && !canGoBackWithinFlow,
         onPopInvokedWithResult: (didPop, _) {
-          if (didPop && _auth.user == null) _auth.cancelVerification();
+          if (didPop && _auth.user == null) {
+            _auth.cancelVerification();
+          } else if (!didPop && canGoBackWithinFlow) {
+            goBackWithinFlow();
+          }
         },
         child: Scaffold(
-          appBar: AppBar(
-            title: const Text(
-              'UB Smart Transit',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-            ),
+          backgroundColor: travelCream,
+          appBar: _navigationBar(
+            context,
+            isIos: isIos,
+            backWithinFlow: canGoBackWithinFlow ? goBackWithinFlow : null,
           ),
           body: SafeArea(
             top: false,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 520),
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(22, 20, 22, 28),
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  children: [
-                    _heading(awaitingCode, account != null),
-                    const SizedBox(height: 24),
-                    if (account != null)
-                      _success(account)
-                    else ...[
-                      if (!awaitingCode) ...[
-                        _intentSelector(),
-                        const SizedBox(height: 20),
-                      ],
-                      _AuthSurface(
-                        child: awaitingCode ? _otpForm() : _phoneNumberForm(),
-                      ),
-                      if (_auth.error != null) ...[
-                        const SizedBox(height: 14),
-                        _AuthMessage(
-                          text: phoneAuthErrorText(
-                            _auth.error!,
-                            widget.english,
-                          ),
-                          error: true,
-                        ),
-                      ],
-                      const SizedBox(height: 16),
-                      _auth.isDemo
-                          ? _AuthMessage(
-                              text: _t(
-                                'Туршилтын горим · SMS илгээхгүй · Код ${DemoPhoneAuthGateway.testCode}',
-                                'Demo mode · No SMS is sent · Code ${DemoPhoneAuthGateway.testCode}',
-                              ),
-                            )
-                          : Text(
-                              _t(
-                                'Дугаараа үргэлжлүүлэн оруулснаар Firebase-аар SMS баталгаажуулалт хийнэ. Таны дугаарыг Google спам, зүй бус хэрэглээнээс хамгаалахад ашиглана.',
-                                'Continuing uses Firebase SMS verification. Google uses your phone number for spam and abuse prevention.',
-                              ),
-                              style: const TextStyle(
-                                color: travelMuted,
-                                fontSize: 12,
-                                height: 1.6,
-                              ),
-                            ),
-                      if (widget.onGuest != null) ...[
-                        const SizedBox(height: 18),
-                        TextButton(
-                          onPressed: _auth.isBusy
-                              ? null
-                              : () {
-                                  _auth.cancelVerification();
-                                  widget.onGuest!();
-                                },
-                          child: Text(
-                            _t('Зочноор үргэлжлүүлэх', 'Continue as guest'),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ],
+            child: ListView(
+              padding: EdgeInsets.zero,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              children: [
+                PhoneAuthHero(
+                  step: account != null
+                      ? PhoneAuthHeroStep.complete
+                      : awaitingCode
+                      ? PhoneAuthHeroStep.verify
+                      : _intent == PhoneAuthIntent.signup
+                      ? PhoneAuthHeroStep.signup
+                      : PhoneAuthHeroStep.login,
                 ),
-              ),
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 520),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _heading(awaitingCode, account != null),
+                          const SizedBox(height: 18),
+                          if (account != null)
+                            _success(account)
+                          else ...[
+                            _AuthSurface(
+                              raised: true,
+                              child: awaitingCode
+                                  ? _otpForm()
+                                  : _phoneNumberForm(),
+                            ),
+                            if (_auth.error != null) ...[
+                              const SizedBox(height: 14),
+                              _AuthMessage(
+                                text: phoneAuthErrorText(
+                                  _auth.error!,
+                                  widget.english,
+                                ),
+                                error: true,
+                              ),
+                            ],
+                            const SizedBox(height: 16),
+                            _auth.isDemo
+                                ? _AuthMessage(
+                                    text: _t(
+                                      'Туршилтын горим · SMS илгээхгүй · Код ${DemoPhoneAuthGateway.testCode}',
+                                      'Demo mode · No SMS is sent · Code ${DemoPhoneAuthGateway.testCode}',
+                                    ),
+                                  )
+                                : _AuthMessage(
+                                    icon: Icons.shield_outlined,
+                                    text: _t(
+                                      'Дугаараа SMS-ээр баталгаажуулна. Google таны дугаарыг спам, зүй бус хэрэглээнээс хамгаалахад ашиглана.',
+                                      'Verify your phone by SMS. Google uses your number for spam and abuse prevention.',
+                                    ),
+                                  ),
+                            if (!awaitingCode) ...[
+                              const SizedBox(height: 10),
+                              _switchIntentLink(),
+                            ],
+                            if (widget.onGuest != null) ...[
+                              const SizedBox(height: 4),
+                              TextButton(
+                                onPressed: _auth.isBusy
+                                    ? null
+                                    : () {
+                                        _auth.cancelVerification();
+                                        widget.onGuest!();
+                                      },
+                                style: TextButton.styleFrom(
+                                  foregroundColor: travelMuted,
+                                ),
+                                child: Text(
+                                  _t(
+                                    'Зочноор үргэлжлүүлэх',
+                                    'Continue as guest',
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
       );
     },
   );
+
+  PreferredSizeWidget _navigationBar(
+    BuildContext context, {
+    required bool isIos,
+    required VoidCallback? backWithinFlow,
+  }) {
+    const brand = Text(
+      'UB Smart Transit',
+      style: TextStyle(
+        color: Colors.white,
+        fontSize: 16,
+        fontWeight: FontWeight.w800,
+      ),
+    );
+    if (isIos) {
+      final navigator = Navigator.of(context);
+      final showBack = backWithinFlow != null || navigator.canPop();
+      return CupertinoNavigationBar(
+        middle: brand,
+        leading: showBack
+            ? IconButton(
+                icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+                color: Colors.white,
+                tooltip: _t('Буцах', 'Back'),
+                onPressed: _auth.isBusy
+                    ? null
+                    : backWithinFlow ?? () => navigator.maybePop(),
+              )
+            : null,
+        backgroundColor: PhoneAuthHero.topColor,
+        brightness: Brightness.dark,
+        border: null,
+        automaticallyImplyLeading: false,
+        automaticBackgroundVisibility: false,
+        transitionBetweenRoutes: false,
+      );
+    }
+    return AppBar(
+      title: brand,
+      leading: backWithinFlow == null
+          ? null
+          : BackButton(onPressed: backWithinFlow),
+      backgroundColor: PhoneAuthHero.topColor,
+      foregroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      systemOverlayStyle: SystemUiOverlayStyle.light,
+      centerTitle: true,
+    );
+  }
 
   Widget _heading(bool awaitingCode, bool authenticated) {
     final title = authenticated
@@ -228,44 +317,38 @@ class _PhoneAuthPageState extends State<PhoneAuthPage> {
                   '${_auth.pendingPhone} дугаарт илгээсэн 6 оронтой кодыг оруулна уу.',
                   'Enter the six-digit code sent to ${_auth.pendingPhone}.',
                 )
+        : _intent == PhoneAuthIntent.signup
+        ? _t(
+            'Утасны дугаараа баталгаажуулаад бүртгэл үүсгээрэй.',
+            'Verify your phone number to create an account.',
+          )
         : _t(
-            'Утасны дугаараараа аяллаа үргэлжлүүлээрэй.',
-            'Continue your journey with your phone number.',
+            'Утасны дугаараа оруулаад нэвтрэх код аваарай.',
+            'Enter your phone number to get a sign-in code.',
           );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 58,
-          height: 58,
-          decoration: BoxDecoration(
-            color: travelInk,
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: Icon(
-            awaitingCode ? Icons.sms_outlined : Icons.directions_bus_rounded,
-            color: Colors.white,
-            size: 28,
-          ),
-        ),
-        const SizedBox(height: 18),
-        Text(
-          title,
-          style: const TextStyle(
-            fontSize: 30,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -.7,
-            height: 1.2,
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            style: const TextStyle(
+              color: travelInk,
+              fontSize: 30,
+              fontWeight: FontWeight.w800,
+              height: 1.15,
+            ),
           ),
         ),
         if (!authenticated) ...[
-          const SizedBox(height: 9),
+          const SizedBox(height: 8),
           Text(
             message,
             style: const TextStyle(
               color: travelMuted,
               fontSize: 14,
-              height: 1.6,
+              height: 1.5,
             ),
           ),
         ],
@@ -273,37 +356,32 @@ class _PhoneAuthPageState extends State<PhoneAuthPage> {
     );
   }
 
-  Widget _intentSelector() => SegmentedButton<PhoneAuthIntent>(
-    showSelectedIcon: false,
-    segments: [
-      ButtonSegment(
-        value: PhoneAuthIntent.login,
-        label: Text(
-          _t('Нэвтрэх', 'Sign in'),
-          key: const ValueKey('auth-login'),
+  Widget _switchIntentLink() {
+    final isLogin = _intent == PhoneAuthIntent.login;
+    final target = isLogin ? PhoneAuthIntent.signup : PhoneAuthIntent.login;
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(
+          isLogin
+              ? _t('Бүртгэлгүй юу?', 'New here?')
+              : _t('Бүртгэлтэй юу?', 'Already have an account?'),
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: travelMuted, fontSize: 14),
         ),
-      ),
-      ButtonSegment(
-        value: PhoneAuthIntent.signup,
-        label: Text(
-          _t('Бүртгүүлэх', 'Sign up'),
-          key: const ValueKey('auth-signup'),
+        TextButton(
+          key: ValueKey(isLogin ? 'auth-signup' : 'auth-login'),
+          onPressed: _auth.isBusy ? null : () => _chooseIntent(target),
+          style: TextButton.styleFrom(foregroundColor: travelBlue),
+          child: Text(
+            isLogin ? _t('Бүртгүүлэх', 'Sign up') : _t('Нэвтрэх', 'Sign in'),
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
         ),
-      ),
-    ],
-    selected: {_intent},
-    onSelectionChanged: _auth.isBusy
-        ? null
-        : (value) => _chooseIntent(value.first),
-    style: SegmentedButton.styleFrom(
-      selectedBackgroundColor: travelBlue,
-      selectedForegroundColor: Colors.white,
-      backgroundColor: Colors.white,
-      foregroundColor: travelInk,
-      minimumSize: const Size(0, 48),
-      side: const BorderSide(color: travelBorder),
-    ),
-  );
+      ],
+    );
+  }
 
   Widget _phoneNumberForm() => Form(
     key: _phoneForm,
@@ -311,17 +389,60 @@ class _PhoneAuthPageState extends State<PhoneAuthPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          TextFormField(
+            key: const ValueKey('auth-phone'),
+            controller: _phone,
+            enabled: !_auth.isBusy,
+            keyboardType: TextInputType.phone,
+            textInputAction: _intent == PhoneAuthIntent.signup
+                ? TextInputAction.next
+                : TextInputAction.done,
+            autofillHints: const [AutofillHints.telephoneNumber],
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9+() \-]')),
+              LengthLimitingTextInputFormatter(24),
+            ],
+            onChanged: (_) {
+              if (_auth.error != null) _auth.clearError();
+              setState(() {});
+            },
+            onFieldSubmitted: _intent == PhoneAuthIntent.login
+                ? (_) => _requestCode()
+                : null,
+            decoration: InputDecoration(
+              labelText: _t('Утасны дугаар', 'Phone number'),
+              floatingLabelBehavior: FloatingLabelBehavior.always,
+              prefixText: _phone.text.trim().startsWith('+976')
+                  ? null
+                  : '+976  ',
+              hintText: '9911 2233',
+              prefixIcon: const Icon(Icons.phone_outlined),
+              prefixStyle: const TextStyle(
+                color: travelBlue,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            validator: (value) => normalizeMongolianPhone(value ?? '') == null
+                ? _t(
+                    'Монголын 8 оронтой дугаар оруулна уу.',
+                    'Enter an eight-digit Mongolian phone number.',
+                  )
+                : null,
+          ),
           if (_intent == PhoneAuthIntent.signup) ...[
+            const SizedBox(height: 16),
             TextFormField(
               key: const ValueKey('auth-name'),
               controller: _name,
               enabled: !_auth.isBusy,
               textCapitalization: TextCapitalization.words,
-              textInputAction: TextInputAction.next,
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) => _requestCode(),
               autofillHints: const [AutofillHints.nickname],
               maxLength: 40,
               decoration: InputDecoration(
-                labelText: _t('Нэр · сонголтоор', 'Name · optional'),
+                labelText: _t('Нэр (заавал биш)', 'Name (optional)'),
+                counterText: '',
                 prefixIcon: const Icon(Icons.person_outline_rounded),
               ),
               validator: (value) {
@@ -336,47 +457,20 @@ class _PhoneAuthPageState extends State<PhoneAuthPage> {
                 return null;
               },
             ),
-            const SizedBox(height: 12),
           ],
-          TextFormField(
-            key: const ValueKey('auth-phone'),
-            controller: _phone,
-            enabled: !_auth.isBusy,
-            keyboardType: TextInputType.phone,
-            textInputAction: TextInputAction.done,
-            autofillHints: const [AutofillHints.telephoneNumber],
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'[0-9+() \-]')),
-              LengthLimitingTextInputFormatter(24),
-            ],
-            onChanged: (_) {
-              if (_auth.error != null) _auth.clearError();
-              setState(() {});
-            },
-            onFieldSubmitted: (_) => _requestCode(),
-            decoration: InputDecoration(
-              labelText: _t('Утасны дугаар', 'Phone number'),
-              prefixText: _phone.text.trim().startsWith('+976')
-                  ? null
-                  : '+976  ',
-              hintText: '9911 2233',
-              prefixIcon: const Icon(Icons.phone_outlined),
-            ),
-            validator: (value) => normalizeMongolianPhone(value ?? '') == null
-                ? _t(
-                    'Монголын 8 оронтой дугаар оруулна уу.',
-                    'Enter an eight-digit Mongolian phone number.',
-                  )
-                : null,
-          ),
           const SizedBox(height: 20),
           FilledButton.icon(
             key: const ValueKey('auth-request-code'),
             onPressed: _auth.isBusy ? null : _requestCode,
+            iconAlignment: IconAlignment.end,
+            style: _primaryActionStyle,
             icon: _auth.isBusy
                 ? const _AuthSpinner()
                 : const Icon(Icons.arrow_forward_rounded, size: 20),
-            label: Text(_t('Код авах', 'Get code')),
+            label: Text(
+              _t('Код авах', 'Get code'),
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
           ),
         ],
       ),
@@ -426,10 +520,14 @@ class _PhoneAuthPageState extends State<PhoneAuthPage> {
           FilledButton.icon(
             key: const ValueKey('auth-verify'),
             onPressed: _auth.isBusy ? null : _verify,
+            style: _primaryActionStyle,
             icon: _auth.isBusy
                 ? const _AuthSpinner()
                 : const Icon(Icons.check_rounded, size: 20),
-            label: Text(_t('Баталгаажуулах', 'Verify code')),
+            label: Text(
+              _t('Баталгаажуулах', 'Verify code'),
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
           ),
           const SizedBox(height: 8),
           TextButton.icon(
@@ -499,6 +597,13 @@ class _PhoneAuthPageState extends State<PhoneAuthPage> {
     ),
   );
 }
+
+final _primaryActionStyle = FilledButton.styleFrom(
+  backgroundColor: travelBlue,
+  foregroundColor: Colors.white,
+  minimumSize: const Size(0, 52),
+  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+);
 
 class PhoneAccountPanel extends StatelessWidget {
   const PhoneAccountPanel({
@@ -638,8 +743,9 @@ class PhoneAccountPanel extends StatelessWidget {
 }
 
 class _AuthSurface extends StatelessWidget {
-  const _AuthSurface({required this.child});
+  const _AuthSurface({required this.child, this.raised = false});
   final Widget child;
+  final bool raised;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -648,15 +754,29 @@ class _AuthSurface extends StatelessWidget {
       color: Colors.white,
       borderRadius: BorderRadius.circular(20),
       border: Border.all(color: travelBorder),
+      boxShadow: raised
+          ? const [
+              BoxShadow(
+                color: Color(0x1015224A),
+                blurRadius: 24,
+                offset: Offset(0, 8),
+              ),
+            ]
+          : null,
     ),
     child: child,
   );
 }
 
 class _AuthMessage extends StatelessWidget {
-  const _AuthMessage({required this.text, this.error = false});
+  const _AuthMessage({
+    required this.text,
+    this.error = false,
+    this.icon = Icons.science_outlined,
+  });
   final String text;
   final bool error;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -669,7 +789,7 @@ class _AuthMessage extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Icon(
-          error ? Icons.error_outline_rounded : Icons.science_outlined,
+          error ? Icons.error_outline_rounded : icon,
           size: 19,
           color: error
               ? Theme.of(context).colorScheme.onErrorContainer

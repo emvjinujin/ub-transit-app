@@ -6,7 +6,6 @@ import 'package:url_launcher/url_launcher.dart';
 import 'discovery_data.dart';
 import 'map_source.dart';
 import 'transit_data.dart';
-import 'travel_motion.dart';
 import 'travel_store.dart';
 import 'travel_ui.dart';
 
@@ -41,7 +40,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
   final _map = MapController();
   DiscoveryCategory _category = DiscoveryCategory.all;
   bool _visitorPicks = false;
-  bool _showMap = false;
+  bool _showMap = true;
   bool _mapReady = false;
   bool _tileFailed = false;
   int _mapAttempt = 0;
@@ -72,7 +71,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
     setState(() {
       _category = DiscoveryCategory.all;
       _visitorPicks = false;
-      _showMap = false;
+      _showMap = true;
       _selectedId = null;
     });
     _recenter();
@@ -135,238 +134,180 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
     });
   }
 
-  void _setMap(bool show) {
-    FocusScope.of(context).unfocus();
-    setState(() {
-      _showMap = show;
-      _mapReady = false;
-    });
-  }
-
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: widget.store,
-    builder: (context, _) => ColoredBox(
-      color: Colors.white,
-      child: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            _header(),
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final places = _visible;
-                  final local = places
-                      .where((p) => p.lat != null && p.lon != null)
-                      .toList();
-                  final mapAvailable =
-                      widget.mapSource.tilesEnabled &&
-                      local.isNotEmpty &&
-                      constraints.maxHeight >= 330 &&
-                      MediaQuery.viewInsetsOf(context).bottom == 0;
-                  final showMap = mapAvailable && _showMap;
-                  return Stack(
-                    children: [
-                      Positioned.fill(
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 320),
-                          switchInCurve: Curves.easeOutCubic,
-                          switchOutCurve: Curves.easeInCubic,
-                          transitionBuilder: (child, animation) =>
-                              FadeTransition(
-                                opacity: animation,
-                                child: ScaleTransition(
-                                  scale: Tween<double>(
-                                    begin: .985,
-                                    end: 1,
-                                  ).animate(animation),
-                                  child: child,
-                                ),
-                              ),
-                          child: showMap
-                              ? KeyedSubtree(
-                                  key: const ValueKey('map'),
-                                  child: _mapView(places, local),
-                                )
-                              : KeyedSubtree(
-                                  key: const ValueKey('list'),
-                                  child: _listView(places),
-                                ),
-                        ),
-                      ),
-                      if (mapAvailable && !showMap)
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: travelNavInset(context),
-                          child: Center(
-                            child: TravelFloatingPill(
-                              icon: Icons.map_rounded,
-                              label: _t('Газрын зураг', 'Map'),
-                              onTap: () => _setMap(true),
-                            ),
-                          ),
-                        ),
-                    ],
-                  );
-                },
-              ),
+    builder: (context, _) => SafeArea(
+      bottom: false,
+      child: Column(
+        children: [
+          _header(),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final places = _visible;
+                final local = places
+                    .where((p) => p.lat != null && p.lon != null)
+                    .toList();
+                final canShowMap =
+                    widget.mapSource.tilesEnabled &&
+                    _showMap &&
+                    local.isNotEmpty &&
+                    constraints.maxHeight >= 330 &&
+                    MediaQuery.viewInsetsOf(context).bottom == 0;
+                return canShowMap ? _mapView(places, local) : _listView(places);
+              },
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     ),
   );
 
   Widget _header() => Padding(
-    padding: const EdgeInsets.only(top: 6),
+    padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
     child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(Space.page, 0, Space.xs, 0),
-          child: Row(
-            children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: travelRose,
-                  borderRadius: BorderRadius.circular(9),
-                ),
-                child: const Icon(
-                  Icons.directions_bus_rounded,
-                  color: Colors.white,
-                  size: 18,
-                ),
-              ),
-              const SizedBox(width: Space.md),
-              const Expanded(
-                child: Text(
-                  'UB Smart Transit',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -.5,
-                    color: travelInk,
-                  ),
-                ),
-              ),
-              TextButton(
-                onPressed: widget.store.isSaving
-                    ? null
-                    : () async {
-                        final saved = await widget.store.setEnglish(!_english);
-                        if (mounted && !saved) {
-                          _showStoreError(context, widget.store);
-                        }
-                      },
-                style: TextButton.styleFrom(
-                  foregroundColor: travelInk,
-                  minimumSize: const Size(48, 48),
-                  shape: const StadiumBorder(),
-                ),
-                child: Text(
-                  _english ? 'MN' : 'EN',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                  ),
-                ),
-              ),
-              IconButton(
-                tooltip: _t('Цэс', 'Menu'),
-                onPressed: widget.onMenu,
-                icon: const Icon(Icons.menu_rounded, color: travelInk),
-              ),
-            ],
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: travelInk,
+            borderRadius: BorderRadius.circular(18),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(Space.page, Space.xs, Space.page, 0),
-          child: TextField(
-            controller: _query,
-            onChanged: (_) => setState(() => _selectedId = null),
-            onSubmitted: (_) => FocusScope.of(context).unfocus(),
-            textInputAction: TextInputAction.search,
-            style: const TextStyle(fontSize: 16, color: travelInk),
-            decoration: InputDecoration(
-              hintText: _t('Хаашаа очих вэ?', 'Where would you like to go?'),
-              hintStyle: const TextStyle(fontSize: 16, color: travelMuted),
-              prefixIcon: const Padding(
-                padding: EdgeInsets.only(left: 6),
-                child: Icon(Icons.search_rounded, color: travelInk, size: 24),
-              ),
-              suffixIcon: _query.text.isEmpty
-                  ? null
-                  : IconButton(
-                      tooltip: _t('Хайлт цэвэрлэх', 'Clear search'),
-                      onPressed: () {
-                        _query.clear();
-                        setState(() => _selectedId = null);
-                      },
-                      icon: const Icon(
-                        Icons.cancel_rounded,
-                        size: 20,
-                        color: travelMuted,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(6, 7, 8, 7),
+            child: Row(
+              children: [
+                IconButton(
+                  tooltip: _t('Цэс', 'Menu'),
+                  onPressed: widget.onMenu,
+                  style: IconButton.styleFrom(foregroundColor: Colors.white),
+                  icon: const Icon(Icons.menu_rounded),
+                ),
+                const SizedBox(width: 5),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'UB Smart Transit',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -.6,
+                          color: Colors.white,
+                        ),
                       ),
+                      const SizedBox(height: 2),
+                      Text(
+                        _t('Улаанбаатарын тээвэр', 'Ulaanbaatar transit'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFFCCD9ED),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                TextButton(
+                  onPressed: widget.store.isSaving
+                      ? null
+                      : () async {
+                          final saved = await widget.store.setEnglish(
+                            !_english,
+                          );
+                          if (mounted && !saved) {
+                            _showStoreError(context, widget.store);
+                          }
+                        },
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(44, 44),
+                    foregroundColor: Colors.white,
+                    disabledForegroundColor: const Color(0xFFCCD9ED),
+                    backgroundColor: const Color(0xFF2B3952),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(15),
                     ),
-              filled: true,
-              fillColor: travelChipGrey,
-              constraints: const BoxConstraints(minHeight: 52),
-              contentPadding: const EdgeInsets.symmetric(
-                vertical: Space.md + 2,
-                horizontal: Space.lg,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(30),
-                borderSide: BorderSide.none,
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(30),
-                borderSide: BorderSide.none,
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(30),
-                borderSide: const BorderSide(color: travelRose, width: 1.5),
-              ),
+                  ),
+                  child: Text(
+                    _english ? 'MN' : 'EN',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _query,
+          onChanged: (_) => setState(() => _selectedId = null),
+          onSubmitted: (_) => FocusScope.of(context).unfocus(),
+          textInputAction: TextInputAction.search,
+          style: const TextStyle(fontSize: 14, color: travelInk),
+          decoration: InputDecoration(
+            hintText: _t('Хаашаа очих вэ?', 'Where would you like to go?'),
+            prefixIcon: const Icon(
+              Icons.search_rounded,
+              color: travelInk,
+              size: 23,
+            ),
+            suffixIcon: _query.text.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: _t('Хайлт цэвэрлэх', 'Clear search'),
+                    onPressed: () {
+                      _query.clear();
+                      setState(() => _selectedId = null);
+                    },
+                    icon: const Icon(Icons.close_rounded, size: 20),
+                  ),
+            contentPadding: const EdgeInsets.symmetric(
+              vertical: 16,
+              horizontal: 16,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: const BorderSide(color: travelBorder),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: const BorderSide(color: travelBorder),
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
         SizedBox(
-          height: 60,
+          height: 44,
           child: ListView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(Space.page, Space.md, Space.page, Space.md),
             children: [
-              Padding(
-                padding: const EdgeInsets.only(right: Space.sm),
-                child: TravelChip(
-                  label: _t('Жуулчны сонголт', 'Visitor picks'),
-                  icon: Icons.auto_awesome_outlined,
-                  selected: _visitorPicks,
-                  onTap: () => setState(() {
-                    _visitorPicks = !_visitorPicks;
-                    _selectedId = null;
-                  }),
-                ),
+              _FilterPill(
+                label: _t('Жуулчны сонголт', 'Visitor picks'),
+                icon: Icons.auto_awesome_outlined,
+                selected: _visitorPicks,
+                onTap: () => setState(() {
+                  _visitorPicks = !_visitorPicks;
+                  _selectedId = null;
+                }),
+                accent: true,
               ),
               for (final category in DiscoveryCategory.values)
-                Padding(
-                  padding: const EdgeInsets.only(right: Space.sm),
-                  child: TravelChip(
-                    label: discoveryCategoryName(category, _english),
-                    icon: _categoryIcon(category),
-                    selected: _category == category,
-                    onTap: () => setState(() {
-                      _category = category;
-                      _selectedId = null;
-                      if (category == DiscoveryCategory.intercity) {
-                        _visitorPicks = false;
-                      }
-                    }),
-                  ),
+                _FilterPill(
+                  label: discoveryCategoryName(category, _english),
+                  icon: _categoryIcon(category),
+                  selected: _category == category,
+                  onTap: () => setState(() {
+                    _category = category;
+                    _selectedId = null;
+                    if (category == DiscoveryCategory.intercity) {
+                      _visitorPicks = false;
+                    }
+                  }),
                 ),
             ],
           ),
@@ -376,271 +317,351 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
   );
 
   Widget _mapView(List<DiscoveryPlace> places, List<DiscoveryPlace> local) {
-    final selected = local
-        .where((place) => place.id == _selectedId)
-        .firstOrNull;
+    final selected =
+        local.where((place) => place.id == _selectedId).firstOrNull ??
+        local.first;
     final points = local.map((p) => LatLng(p.lat!, p.lon!)).toList();
-    final shown = selected ?? local.first;
-    final position = local.indexOf(shown) + 1;
-    return Stack(
+    return Column(
       children: [
-        FlutterMap(
-          key: ValueKey(_mapAttempt),
-          mapController: _map,
-          options: MapOptions(
-            initialCenter: _ubCenter,
-            initialZoom: 12,
-            minZoom: 10,
-            maxZoom: 18,
-            initialCameraFit: points.length > 1
-                ? CameraFit.bounds(
-                    bounds: LatLngBounds.fromPoints(points),
-                    padding: const EdgeInsets.fromLTRB(42, 70, 70, 190),
-                  )
-                : null,
-            onMapReady: () => _mapReady = true,
-            onTap: (_, _) => setState(() => _selectedId = null),
-            interactionOptions: const InteractionOptions(
-              flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
-            ),
-          ),
-          children: [
-            TileLayer(
-              urlTemplate: widget.mapSource.urlTemplate,
-              userAgentPackageName: widget.mapSource.userAgent,
-              errorTileCallback: (_, error, stackTrace) => _onTileError(),
-            ),
-            MarkerLayer(
-              markers: [
-                for (final place in local)
-                  Marker(
-                    point: LatLng(place.lat!, place.lon!),
-                    width: 56,
-                    height: 56,
-                    child: _MapPin(
-                      icon: _categoryIcon(place.category),
-                      label: place.name(_english),
-                      selected: _selectedId == place.id,
-                      onTap: () => setState(() => _selectedId = place.id),
-                    ),
-                  ),
-              ],
-            ),
-            RichAttributionWidget(
-              showFlutterMapAttribution: false,
-              alignment: AttributionAlignment.bottomLeft,
-              popupBackgroundColor: Colors.white,
-              permanentHeight: 28,
-              attributions: [
-                LogoSourceAttribution(
-                  ColoredBox(
-                    color: Colors.white,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 4,
-                      ),
-                      child: Text(
-                        widget.mapSource.attribution,
-                        style: const TextStyle(fontSize: 10, color: travelInk),
-                      ),
-                    ),
-                  ),
-                  height: 28,
-                  tooltip: widget.mapSource.attribution,
-                  onTap: () => _openAttribution(
-                    context,
-                    _english,
-                    uri: widget.mapSource.attributionUri,
+        Expanded(
+          child: Stack(
+            children: [
+              FlutterMap(
+                key: ValueKey(_mapAttempt),
+                mapController: _map,
+                options: MapOptions(
+                  initialCenter: _ubCenter,
+                  initialZoom: 12,
+                  minZoom: 10,
+                  maxZoom: 18,
+                  initialCameraFit: points.length > 1
+                      ? CameraFit.bounds(
+                          bounds: LatLngBounds.fromPoints(points),
+                          padding: const EdgeInsets.fromLTRB(42, 58, 42, 40),
+                        )
+                      : null,
+                  onMapReady: () => _mapReady = true,
+                  interactionOptions: const InteractionOptions(
+                    flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
                   ),
                 ),
-                TextSourceAttribution(
-                  widget.mapSource.attribution,
-                  onTap: () => _openAttribution(
-                    context,
-                    _english,
-                    uri: widget.mapSource.attributionUri,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-        Positioned(
-          left: Space.page,
-          top: Space.md,
-          child: Pressable(
-            onTap: () => _setMap(false),
-            scale: .93,
-            child: Container(
-              height: 40,
-              padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: travelCardShadow,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.format_list_bulleted_rounded, size: 18),
-                  const SizedBox(width: 7),
-                  Text(
-                    _t('Жагсаалт (${places.length})', 'List (${places.length})'),
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  TileLayer(
+                    urlTemplate: widget.mapSource.urlTemplate,
+                    userAgentPackageName: widget.mapSource.userAgent,
+                    errorTileCallback: (_, error, stackTrace) => _onTileError(),
+                  ),
+                  MarkerLayer(
+                    markers: [
+                      for (final place in local)
+                        Marker(
+                          point: LatLng(place.lat!, place.lon!),
+                          width: 52,
+                          height: 52,
+                          child: Semantics(
+                            button: true,
+                            label: place.name(_english),
+                            selected: _selectedId == place.id,
+                            child: Tooltip(
+                              message: place.name(_english),
+                              child: Material(
+                                color: _selectedId == place.id
+                                    ? travelLime
+                                    : travelBlue,
+                                elevation: 3,
+                                shadowColor: travelInk.withValues(alpha: .2),
+                                shape: const CircleBorder(
+                                  side: BorderSide(
+                                    color: Colors.white,
+                                    width: 3,
+                                  ),
+                                ),
+                                child: InkWell(
+                                  customBorder: const CircleBorder(),
+                                  onTap: () => _open(place),
+                                  child: Icon(
+                                    _categoryIcon(place.category),
+                                    size: 23,
+                                    color: _selectedId == place.id
+                                        ? travelInk
+                                        : Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  RichAttributionWidget(
+                    showFlutterMapAttribution: false,
+                    alignment: AttributionAlignment.bottomLeft,
+                    popupBackgroundColor: Colors.white,
+                    permanentHeight: 28,
+                    attributions: [
+                      LogoSourceAttribution(
+                        ColoredBox(
+                          color: Colors.white,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 4,
+                            ),
+                            child: Text(
+                              widget.mapSource.attribution,
+                              style: const TextStyle(
+                                fontSize: 10,
+                                color: travelInk,
+                              ),
+                            ),
+                          ),
+                        ),
+                        height: 28,
+                        tooltip: widget.mapSource.attribution,
+                        onTap: () => _openAttribution(
+                          context,
+                          _english,
+                          uri: widget.mapSource.attributionUri,
+                        ),
+                      ),
+                      TextSourceAttribution(
+                        widget.mapSource.attribution,
+                        onTap: () => _openAttribution(
+                          context,
+                          _english,
+                          uri: widget.mapSource.attributionUri,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ),
-          ),
-        ),
-        Positioned(
-          right: Space.page,
-          top: Space.md,
-          child: _MapControlGroup(
-            children: [
-              _MapControl(
-                icon: Icons.add_rounded,
-                tooltip: _t('Ойртуулах', 'Zoom in'),
-                onPressed: () => _zoom(1),
-              ),
-              _MapControl(
-                icon: Icons.remove_rounded,
-                tooltip: _t('Холдуулах', 'Zoom out'),
-                onPressed: () => _zoom(-1),
-              ),
-              _MapControl(
-                icon: Icons.my_location_rounded,
-                tooltip: _t(
-                  'Улаанбаатарын газруудыг төвлөрүүлэх',
-                  'Center Ulaanbaatar places',
-                ),
-                onPressed: _recenter,
-              ),
-            ],
-          ),
-        ),
-        if (_tileFailed)
-          Positioned(
-            left: 16,
-            right: 76,
-            top: 64,
-            child: Material(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              elevation: 2,
-              child: Padding(
-                padding: const EdgeInsets.only(left: 12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        _t(
-                          'Зарим зураг ачаалсангүй. Жагсаалтаар хайж болно.',
-                          'Some tiles did not load. Search the place list instead.',
-                        ),
-                        style: const TextStyle(fontSize: 11, height: 1.4),
-                      ),
+              Positioned(
+                left: 14,
+                top: 14,
+                right: 72,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 9,
                     ),
-                    IconButton(
-                      tooltip: _t('Дахин ачаалах', 'Retry map'),
-                      onPressed: () => setState(() {
-                        _mapReady = false;
-                        _tileFailed = false;
-                        _mapAttempt++;
-                      }),
-                      icon: const Icon(Icons.refresh_rounded, size: 20),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: .96),
+                      borderRadius: BorderRadius.circular(30),
+                      border: Border.all(color: travelBorder),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: const BoxDecoration(
+                            color: travelInk,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 7),
+                        Flexible(
+                          child: Text(
+                            _t(
+                              '${local.length} газар',
+                              '${local.length} places',
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                right: 12,
+                top: 12,
+                child: Column(
+                  children: [
+                    _SquareControl(
+                      icon: Icons.add_rounded,
+                      tooltip: _t('Ойртуулах', 'Zoom in'),
+                      onPressed: () => _zoom(1),
+                    ),
+                    const SizedBox(height: 6),
+                    _SquareControl(
+                      icon: Icons.remove_rounded,
+                      tooltip: _t('Холдуулах', 'Zoom out'),
+                      onPressed: () => _zoom(-1),
+                    ),
+                    const SizedBox(height: 12),
+                    _SquareControl(
+                      icon: Icons.center_focus_strong_rounded,
+                      tooltip: _t(
+                        'Улаанбаатарын газруудыг төвлөрүүлэх',
+                        'Center Ulaanbaatar places',
+                      ),
+                      onPressed: _recenter,
                     ),
                   ],
                 ),
               ),
-            ),
-          ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: travelNavInset(context),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TravelDarkPill(
-                label: _t(
-                  '$position / ${local.length}',
-                  '$position of ${local.length}',
-                ),
-              ),
-              const SizedBox(height: Space.md),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Space.page),
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
-                  switchInCurve: Curves.easeOutCubic,
-                  switchOutCurve: Curves.easeInCubic,
-                  transitionBuilder: (child, animation) => FadeTransition(
-                    opacity: animation,
-                    child: SlideTransition(
-                      position: Tween<Offset>(
-                        begin: const Offset(0, .2),
-                        end: Offset.zero,
-                      ).animate(animation),
-                      child: child,
+              if (_tileFailed)
+                Positioned(
+                  left: 12,
+                  right: 70,
+                  bottom: 42,
+                  child: Material(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                    elevation: 2,
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 12),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              _t(
+                                'Зарим зураг ачаалсангүй. Жагсаалтаар хайж болно.',
+                                'Some tiles did not load. Search the place list instead.',
+                              ),
+                              style: const TextStyle(fontSize: 11, height: 1.4),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: _t('Дахин ачаалах', 'Retry map'),
+                            onPressed: () => setState(() {
+                              _mapReady = false;
+                              _tileFailed = false;
+                              _mapAttempt++;
+                            }),
+                            icon: const Icon(Icons.refresh_rounded, size: 20),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  child: _PlaceCard(
-                    key: ValueKey(shown.id),
-                    place: shown,
-                    store: widget.store,
-                    onOpen: () => _open(shown),
-                    compact: true,
-                    onClose: selected == null
-                        ? null
-                        : () => setState(() => _selectedId = null),
-                  ),
                 ),
-              ),
             ],
           ),
         ),
+        _mapPreview(selected, places.length),
       ],
     );
   }
 
+  Widget _mapPreview(DiscoveryPlace place, int count) => Container(
+    padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
+    decoration: const BoxDecoration(
+      color: travelCream,
+      border: Border(top: BorderSide(color: travelBorder)),
+    ),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                _visitorPicks
+                    ? _t('УБ-тай танилцъя', 'A first look at UB')
+                    : _t('Хайж, нээж, аялаарай', 'Find your next place'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -.4,
+                ),
+              ),
+            ),
+            TextButton.icon(
+              onPressed: () => setState(() {
+                _showMap = false;
+                _mapReady = false;
+              }),
+              icon: const Icon(Icons.list_rounded, size: 18),
+              label: Text(
+                _t('Жагсаалт ($count)', 'List ($count)'),
+                style: const TextStyle(fontSize: 11),
+              ),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(44, 44),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+              ),
+            ),
+          ],
+        ),
+        _PlaceCard(
+          place: place,
+          store: widget.store,
+          onOpen: () => _open(place),
+          compact: true,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          _t(
+            'Байршил ойролцоо · Жишээ чиглэлүүд',
+            'Approximate places · Sample transit routes',
+          ),
+          style: const TextStyle(fontSize: 10, color: travelMuted),
+        ),
+      ],
+    ),
+  );
+
   Widget _listView(List<DiscoveryPlace> places) => ListView(
     keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-    // Room for the floating Map pill and the glass navigation bar.
-    padding: EdgeInsets.fromLTRB(
-      Space.page,
-      Space.xs,
-      Space.page,
-      travelNavInset(context) + 48 + Space.xl,
-    ),
+    padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
     children: [
       Row(
         children: [
           Expanded(
             child: Text(
               _query.text.trim().isNotEmpty
-                  ? _t('${places.length} үр дүн', '${places.length} results')
-                  : _t('${places.length} газар', '${places.length} places'),
+                  ? _t('Хайлтын үр дүн', 'Search results')
+                  : _visitorPicks
+                  ? _t('УБ-тай танилцъя', 'A first look at UB')
+                  : _t('Газруудыг нээх', 'Explore places'),
               style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -.6,
               ),
             ),
           ),
-          Text(
-            _visitorPicks
-                ? _t('Жуулчны сонголт', 'Visitor picks')
-                : _t('Хамааралтай', 'Most relevant'),
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          IconButton(
+            tooltip: _t('Газрын зураг харах', 'Show map'),
+            onPressed: () {
+              FocusScope.of(context).unfocus();
+              setState(() {
+                _showMap = true;
+                _mapReady = false;
+              });
+            },
+            icon: const Icon(Icons.map_outlined, color: travelInk),
+            style: IconButton.styleFrom(
+              backgroundColor: Colors.white,
+              side: const BorderSide(color: travelBorder),
+            ),
           ),
-          const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
         ],
       ),
-      const SizedBox(height: Space.lg),
+      const SizedBox(height: 3),
+      Text(
+        _t(
+          '${places.length} газар · Кирилл эсвэл латинаар хайна',
+          '${places.length} places · Search in Mongolian or English',
+        ),
+        style: const TextStyle(fontSize: 11, color: travelMuted, height: 1.5),
+      ),
+      const SizedBox(height: 16),
       if (places.isEmpty)
         _DiscoveryEmpty(
           title: _t('Тохирох газар олдсонгүй', 'No matching places'),
@@ -651,19 +672,16 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
           actionLabel: _t('Шүүлтүүр цэвэрлэх', 'Reset filters'),
           onAction: _reset,
         ),
-      for (final (i, place) in places.indexed)
-        FadeInUp(
-          key: ValueKey('place-${place.id}'),
-          index: i,
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: Space.xl),
-            child: _PlaceCard(
-              place: place,
-              store: widget.store,
-              onOpen: () => _open(place),
-            ),
+      for (final place in places)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: _PlaceCard(
+            place: place,
+            store: widget.store,
+            onOpen: () => _open(place),
           ),
         ),
+      const SizedBox(height: 6),
       _DirectoryNotice(english: _english),
       const SizedBox(height: 18),
       OutlinedButton.icon(
@@ -674,103 +692,6 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
         ),
       ),
     ],
-  );
-}
-
-/// Round map pin that grows and turns dark when selected.
-class _MapPin extends StatelessWidget {
-  const _MapPin({
-    required this.icon,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: label,
-    selected: selected,
-    child: Tooltip(
-      message: label,
-      child: Pressable(
-        onTap: onTap,
-        scale: .9,
-        child: Center(
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 240),
-            curve: Curves.easeOutBack,
-            width: selected ? 50 : 40,
-            height: selected ? 50 : 40,
-            decoration: BoxDecoration(
-              color: selected ? travelInk : Colors.white,
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: selected ? Colors.white : const Color(0x14000000),
-                width: selected ? 3 : 1,
-              ),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x40000000),
-                  blurRadius: 10,
-                  offset: Offset(0, 3),
-                ),
-              ],
-            ),
-            child: Icon(
-              icon,
-              size: selected ? 24 : 20,
-              color: selected ? Colors.white : travelInk,
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-/// Vertical white pill holding map controls, separated by hairlines.
-class _MapControlGroup extends StatelessWidget {
-  const _MapControlGroup({required this.children});
-  final List<Widget> children;
-  @override
-  Widget build(BuildContext context) => Container(
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(26),
-      boxShadow: travelCardShadow,
-    ),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = 0; i < children.length; i++) ...[
-          if (i > 0)
-            Container(width: 24, height: 1, color: travelBorder),
-          children[i],
-        ],
-      ],
-    ),
-  );
-}
-
-class _MapControl extends StatelessWidget {
-  const _MapControl({
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-  });
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onPressed;
-  @override
-  Widget build(BuildContext context) => IconButton(
-    tooltip: tooltip,
-    onPressed: onPressed,
-    constraints: const BoxConstraints(minWidth: 50, minHeight: 50),
-    icon: Icon(icon, color: travelInk, size: 22),
   );
 }
 
@@ -788,7 +709,6 @@ Future<void> showDiscoveryPlaceDetails(
     useSafeArea: true,
     showDragHandle: true,
     backgroundColor: travelCream,
-    sheetAnimationStyle: travelSheetAnimation,
     builder: (context) => _PlaceDetailsSheet(
       place: place,
       store: store,
@@ -861,18 +781,23 @@ class _PlaceDetailsSheetState extends State<_PlaceDetailsSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(18),
-                child: SizedBox(
-                  height: 180,
-                  width: double.infinity,
-                  child: _PlacePhoto(place: widget.place, iconSize: 56),
-                ),
-              ),
-              const SizedBox(height: 18),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: travelLime,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: Icon(
+                      _categoryIcon(widget.place.category),
+                      color: travelInk,
+                      size: 27,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -913,12 +838,12 @@ class _PlaceDetailsSheetState extends State<_PlaceDetailsSheet> {
               Text(
                 widget.place.description(_english),
                 style: const TextStyle(
-                  fontSize: 15,
-                  color: travelInk,
+                  fontSize: 13,
+                  color: travelMuted,
                   height: 1.6,
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 14),
               _SavePlaceButton(
                 place: widget.place,
                 store: widget.store,
@@ -1156,7 +1081,7 @@ class SavedPlacesPage extends StatelessWidget {
               ),
             for (final place in places)
               Padding(
-                padding: const EdgeInsets.only(bottom: 26),
+                padding: const EdgeInsets.only(bottom: 12),
                 child: _PlaceCard(
                   place: place,
                   store: store,
@@ -1186,270 +1111,99 @@ class SavedPlacesPage extends StatelessWidget {
 
 class _PlaceCard extends StatelessWidget {
   const _PlaceCard({
-    super.key,
     required this.place,
     required this.store,
     required this.onOpen,
     this.compact = false,
-    this.onClose,
   });
   final DiscoveryPlace place;
   final TravelStore store;
   final VoidCallback onOpen;
   final bool compact;
-  final VoidCallback? onClose;
-
-  List<String> get _routeCodes => place.stopId == null
-      ? const []
-      : demoRoutes
-            .where((route) => route.stopIds.contains(place.stopId))
-            .map((route) => route.code)
-            .toList();
-
-  Widget _meta(bool english) {
-    final color = switch (place.category) {
-      DiscoveryCategory.sights => const Color(0xFFF08A5D),
-      DiscoveryCategory.shopping => const Color(0xFFE9A23B),
-      DiscoveryCategory.stops => travelRose,
-      DiscoveryCategory.intercity => const Color(0xFF3FA66B),
-      DiscoveryCategory.all => travelMuted,
-    };
-    final codes = _routeCodes;
-    return Row(
-      children: [
-        Container(
-          width: 9,
-          height: 9,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-        const SizedBox(width: 6),
-        Flexible(
-          child: Text(
-            [
-              discoveryCategoryName(place.category, english),
-              if (codes.isNotEmpty) codes.join(', '),
-              if (place.travelPlaceId != null)
-                travelText(english, 'Хот хоорондын аялал', 'Intercity trip'),
-            ].join('  ·  '),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 12, height: 1.33, color: travelMuted),
-          ),
-        ),
-      ],
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
     final english = store.english;
-    if (compact) {
-      return Pressable(
+    return Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(19),
+        side: const BorderSide(color: travelBorder),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
         onTap: onOpen,
-        scale: .98,
-        child: Container(
-          height: 112,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x2A000000),
-                blurRadius: 20,
-                offset: Offset(0, 6),
-              ),
-            ],
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            13,
+            compact ? 10 : 14,
+            4,
+            compact ? 10 : 14,
           ),
-          clipBehavior: Clip.antiAlias,
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SizedBox(
-                width: 108,
-                child: _PlacePhoto(place: place, iconSize: 30),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 12, 4, 10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      _meta(english),
-                      const SizedBox(height: 5),
-                      Text(
-                        place.name(english),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 16,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        place.description(english),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: travelMuted,
-                        ),
-                      ),
-                    ],
-                  ),
+              Container(
+                width: 44,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: place.travelPlaceId != null
+                      ? const Color(0xFFE8F0FF)
+                      : const Color(0xFFF0F4FA),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  _categoryIcon(place.category),
+                  size: 23,
+                  color: travelInk,
                 ),
               ),
-              Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  if (onClose != null)
-                    IconButton(
-                      tooltip: travelText(english, 'Хаах', 'Close'),
-                      onPressed: onClose,
-                      icon: const Icon(Icons.close_rounded, size: 20),
-                    )
-                  else
-                    const SizedBox(height: 48),
-                  _SavePlaceButton(place: place, store: store),
-                ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      place.name(english),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: compact ? 13 : 15,
+                        height: 1.3,
+                        letterSpacing: -.2,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      compact
+                          ? discoveryCategoryName(place.category, english)
+                          : place.description(english),
+                      maxLines: compact ? 1 : 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        height: 1.4,
+                        color: travelMuted,
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 4),
+              _SavePlaceButton(place: place, store: store),
+              if (!compact)
+                const Padding(
+                  padding: EdgeInsets.only(right: 8),
+                  child: Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 12,
+                    color: travelMuted,
+                  ),
+                ),
             ],
           ),
         ),
-      );
-    }
-    return Pressable(
-      onTap: onOpen,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AspectRatio(
-            aspectRatio: 1.42,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: Stack(
-                children: [
-                  Positioned.fill(child: _PlacePhoto(place: place, iconSize: 54)),
-                  if (place.visitorPick)
-                    Positioned(
-                      left: Space.md,
-                      top: Space.md,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 11,
-                          vertical: 7,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.auto_awesome_outlined, size: 15),
-                            const SizedBox(width: 6),
-                            Text(
-                              travelText(english, 'Жуулчны сонголт', 'Visitor pick'),
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  Positioned(
-                    right: 12,
-                    top: 12,
-                    child: _SavePlaceButton(
-                      place: place,
-                      store: store,
-                      overlay: true,
-                    ),
-                  ),
-                  if (place.stopId != null || place.travelPlaceId != null)
-                    Positioned(
-                      right: 12,
-                      bottom: 12,
-                      child: TravelMiniMap(seed: place.id.hashCode.abs()),
-                    ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: Space.md),
-          Text(
-            place.name(english),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontWeight: FontWeight.w600,
-              fontSize: 16,
-              height: 1.5,
-            ),
-          ),
-          Text(
-            place.description(english),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 14, height: 1.43, color: travelMuted),
-          ),
-          const SizedBox(height: Space.xs),
-          _meta(english),
-        ],
-      ),
-    );
-  }
-}
-
-/// A code-drawn "photo" for a place: intercity places use the painted
-/// landscapes; city places get a soft category gradient with a large icon.
-class _PlacePhoto extends StatelessWidget {
-  const _PlacePhoto({required this.place, required this.iconSize});
-  final DiscoveryPlace place;
-  final double iconSize;
-  @override
-  Widget build(BuildContext context) {
-    final travelId = place.travelPlaceId;
-    if (travelId != null) {
-      return SteppeLandscape(variant: travelPlaceVariant(travelId));
-    }
-    final colors = switch (place.category) {
-      DiscoveryCategory.sights => const [Color(0xFFFFD3C4), Color(0xFFF7A08C)],
-      DiscoveryCategory.shopping => const [Color(0xFFFFE6B8), Color(0xFFF5B85C)],
-      DiscoveryCategory.stops => const [Color(0xFFD5E4FF), Color(0xFF8DB1EE)],
-      DiscoveryCategory.intercity => const [Color(0xFFCDE6D4), Color(0xFF7DB592)],
-      DiscoveryCategory.all => const [Color(0xFFEDEDED), Color(0xFFCFCFCF)],
-    };
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: colors,
-        ),
-      ),
-      child: Stack(
-        children: [
-          Positioned(
-            right: -iconSize * .3,
-            bottom: -iconSize * .3,
-            child: Icon(
-              _categoryIcon(place.category),
-              size: iconSize * 2.4,
-              color: Colors.white.withValues(alpha: .22),
-            ),
-          ),
-          Center(
-            child: Icon(
-              _categoryIcon(place.category),
-              size: iconSize,
-              color: Colors.white,
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -1460,12 +1214,10 @@ class _SavePlaceButton extends StatelessWidget {
     required this.place,
     required this.store,
     this.expanded = false,
-    this.overlay = false,
   });
   final DiscoveryPlace place;
   final TravelStore store;
   final bool expanded;
-  final bool overlay;
 
   @override
   Widget build(BuildContext context) {
@@ -1486,9 +1238,8 @@ class _SavePlaceButton extends StatelessWidget {
         child: OutlinedButton.icon(
           onPressed: store.isSaving ? null : toggle,
           icon: Icon(
-            saved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+            saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
             size: 19,
-            color: saved ? travelRose : travelInk,
           ),
           label: Text(
             travelText(
@@ -1500,25 +1251,100 @@ class _SavePlaceButton extends StatelessWidget {
         ),
       );
     }
-    if (overlay) {
-      return TravelPhotoButton(
-        tooltip: label,
-        onPressed: store.isSaving ? null : toggle,
-        child: AnimatedHeart(
-          saved: saved,
-          size: 20,
-          overlay: false,
-          color: travelRose,
-        ),
-      );
-    }
     return IconButton(
       tooltip: label,
       onPressed: store.isSaving ? null : toggle,
       constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-      icon: AnimatedHeart(saved: saved, size: 22, overlay: false, color: travelRose),
+      icon: Icon(
+        saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+        color: saved ? travelInk : travelMuted,
+        size: 22,
+      ),
     );
   }
+}
+
+class _SquareControl extends StatelessWidget {
+  const _SquareControl({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+  });
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.white,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(15),
+      side: const BorderSide(color: travelBorder),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: IconButton(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+      icon: Icon(icon, color: travelInk, size: 22),
+    ),
+  );
+}
+
+class _FilterPill extends StatelessWidget {
+  const _FilterPill({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+    this.accent = false,
+  });
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+  final bool accent;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(right: 7),
+    child: Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? (accent ? travelLime : travelInk) : Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: BorderSide(
+            color: selected ? (accent ? travelLime : travelInk) : travelBorder,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 13),
+            child: Row(
+              children: [
+                Icon(
+                  icon,
+                  size: 16,
+                  color: selected && !accent ? Colors.white : travelInk,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: selected && !accent ? Colors.white : travelInk,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class _DirectoryNotice extends StatelessWidget {
@@ -1528,13 +1354,13 @@ class _DirectoryNotice extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: travelSoft,
+      color: const Color(0xFFE8F0FF),
       borderRadius: BorderRadius.circular(14),
     ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(Icons.info_outline_rounded, size: 16, color: travelMuted),
+        const Icon(Icons.info_outline_rounded, size: 16, color: travelInk),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
