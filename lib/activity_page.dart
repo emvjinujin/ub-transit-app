@@ -5,18 +5,19 @@ import 'city_journey_page.dart'
 import 'journey_session.dart';
 import 'travel_ui.dart';
 
-class ActivityPage extends StatelessWidget {
-  const ActivityPage({
+/// Journey activity shown inside the profile tab: active journey, totals,
+/// saved lists, history privacy and completed sample journeys.
+class ActivitySection extends StatelessWidget {
+  const ActivitySection({
     super.key,
     required this.session,
     required this.english,
     required this.onSavedPlaces,
     required this.onSavedJourneys,
-    required this.onRequests,
   });
   final JourneySessionStore session;
   final bool english;
-  final VoidCallback onSavedPlaces, onSavedJourneys, onRequests;
+  final VoidCallback onSavedPlaces, onSavedJourneys;
   String _t(String mn, String en) => travelText(english, mn, en);
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
@@ -26,54 +27,22 @@ class ActivityPage extends StatelessWidget {
         0,
         (sum, item) => sum + item.totalMinutes,
       );
-      return SafeArea(
-        bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
             Text(
-              _t('Таны зорчилт', 'Your activity'),
-              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+              _t('Миний зорчилт', 'My activity'),
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: Space.xs),
             Text(
               _t(
                 'Энэ төхөөрөмжийн жишээ аяллууд',
                 'Sample journeys on this device',
               ),
-              style: const TextStyle(color: travelMuted),
+              style: const TextStyle(color: travelMuted, fontSize: 14),
             ),
-            const SizedBox(height: 20),
-            Card(
-              elevation: 0,
-              margin: EdgeInsets.zero,
-              color: travelInk,
-              clipBehavior: Clip.antiAlias,
-              child: ListTile(
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                leading: const Icon(
-                  Icons.route_rounded,
-                  color: Color(0xFFB8D2FF),
-                ),
-                title: Text(
-                  _t('Тээврийн API', 'Transit API'),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                subtitle: Text(
-                  _t('2 нээлттэй · 3 хамгаалалттай', '2 public · 3 protected'),
-                  style: const TextStyle(color: Color(0xFFDDDDDD)),
-                ),
-                trailing: const Icon(Icons.chevron_right, color: Colors.white),
-                onTap: onRequests,
-              ),
-            ),
-            const SizedBox(height: 12),
+            const SizedBox(height: Space.lg),
             if (session.active != null && !session.completed) ...[
               FilledButton.icon(
                 onPressed: () => Navigator.push(
@@ -176,7 +145,6 @@ class ActivityPage extends StatelessWidget {
                 ),
               ),
           ],
-        ),
       );
     },
   );

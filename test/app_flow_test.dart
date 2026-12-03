@@ -34,7 +34,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(NavigationDestination), findsNWidgets(5));
+      expect(find.byType(NavigationDestination), findsNWidgets(4));
       expect(find.text('UB Smart Transit'), findsOneWidget);
       await tester.enterText(find.byType(TextField).first, 'sukhbaatar');
       await tester.pumpAndSettle();
@@ -96,7 +96,6 @@ void main() {
     for (final key in [
       'tab-routes',
       'tab-wallet',
-      'tab-activity',
       'tab-profile',
       'tab-map',
     ]) {

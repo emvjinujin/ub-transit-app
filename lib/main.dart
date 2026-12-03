@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,7 +12,6 @@ import 'phone_auth_gate.dart';
 import 'onboarding_gate.dart';
 import 'onboarding_store.dart';
 import 'active_journey_page.dart';
-import 'activity_page.dart';
 import 'app_store.dart';
 import 'city_journey_page.dart';
 import 'discovery_data.dart';
@@ -18,7 +19,6 @@ import 'discovery_page.dart';
 import 'journey_domain.dart';
 import 'journey_session.dart';
 import 'map_source.dart';
-import 'transit_api_page.dart';
 import 'traffic_page.dart';
 import 'transit_pages.dart';
 import 'travel_home_page.dart';
@@ -286,8 +286,6 @@ class _TransitShellState extends State<TransitShell> {
   }
   void _open(Widget page) =>
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
-  void _openTransitApi() =>
-      _open(TransitApiPage(english: widget.travelStore.english));
   void _cityDirections(String from, String to) => setState(() {
     _cityOrigin = from;
     _cityDestination = to;
@@ -418,6 +416,8 @@ class _TransitShellState extends State<TransitShell> {
     animation: Listenable.merge([widget.travelStore, widget.session]),
     builder: (context, _) => Scaffold(
       key: _scaffold,
+      // Content scrolls beneath the floating glass navigation bar.
+      extendBody: true,
       drawer: Drawer(
         backgroundColor: Colors.white,
         child: SafeArea(
@@ -466,11 +466,6 @@ class _TransitShellState extends State<TransitShell> {
                 Icons.bookmarks_outlined,
                 _t('Хадгалсан газрууд', 'Saved places'),
                 _savedPlaces,
-              ),
-              _drawerItem(
-                Icons.feedback_outlined,
-                _t('Тээврийн API', 'Transit API'),
-                _openTransitApi,
               ),
               _drawerItem(
                 Icons.route_outlined,
@@ -539,70 +534,87 @@ class _TransitShellState extends State<TransitShell> {
                 secondLabel: _t('Хот хооронд', 'Intercity'),
                 selected: _journeySection,
                 onSelected: (v) => setState(() => _journeySection = v),
-                first: CityJourneyPage(
-                  store: widget.travelStore,
-                  originId: _cityOrigin,
-                  destinationId: _cityDestination,
-                  onStart: _startJourney,
-                  mapSource: widget.mapSource,
+                first: _NavInset(
+                  child: CityJourneyPage(
+                    store: widget.travelStore,
+                    originId: _cityOrigin,
+                    destinationId: _cityDestination,
+                    onStart: _startJourney,
+                    mapSource: widget.mapSource,
+                  ),
                 ),
                 second: TravelJourneysPage(
                   store: widget.travelStore,
                   search: _search,
                 ),
               ),
-              WalletPage(
-                store: widget.store,
-                onMenu: () => _scaffold.currentState?.openDrawer(),
-                onCards: () => _open(CardsPage(store: widget.store)),
+              _NavInset(
+                child: WalletPage(
+                  store: widget.store,
+                  onMenu: () => _scaffold.currentState?.openDrawer(),
+                  onCards: () => _open(CardsPage(store: widget.store)),
+                ),
               ),
-              ActivityPage(
-                session: widget.session,
-                english: widget.travelStore.english,
-                onSavedPlaces: _savedPlaces,
-                onSavedJourneys: _savedJourneys,
-                onRequests: _openTransitApi,
-              ),
-              TravelerProfilePage(
-                store: widget.travelStore,
-                session: widget.session,
-                auth: widget.phoneAuth,
+              _NavInset(
+                child: TravelerProfilePage(
+                  store: widget.travelStore,
+                  session: widget.session,
+                  auth: widget.phoneAuth,
+                  onSavedPlaces: _savedPlaces,
+                  onSavedJourneys: _savedJourneys,
+                ),
               ),
             ],
           ),
         ),
       ),
-      bottomNavigationBar: ColoredBox(
-        color: Colors.white,
-        child: SafeArea(
-          top: false,
-          minimum: const EdgeInsets.only(bottom: 8),
-          child: Center(
-            heightFactor: 1,
-            child: Container(
-              constraints: const BoxConstraints(maxWidth: 640),
-              margin: const EdgeInsets.fromLTRB(12, 4, 12, 0),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(30),
-                border: Border.all(color: const Color(0x0F000000)),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x1F000000),
-                    blurRadius: 24,
-                    offset: Offset(0, 8),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.only(bottom: Space.sm),
+        child: Center(
+          heightFactor: 1,
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 640),
+            margin: const EdgeInsets.symmetric(horizontal: Space.page),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(32),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x1A000000),
+                  blurRadius: 30,
+                  offset: Offset(0, 10),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(32),
+              child: BackdropFilter(
+                // Frosted glass: blur what scrolls beneath, tint it white.
+                filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.white.withValues(alpha: .78),
+                        Colors.white.withValues(alpha: .64),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(32),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: .7),
+                    ),
                   ),
-                ],
-              ),
-              clipBehavior: Clip.antiAlias,
               child: NavigationBar(
-                height: 68,
+                height: travelNavHeight,
                 selectedIndex: _tab,
                 onDestinationSelected: _select,
-                backgroundColor: Colors.white,
+                backgroundColor: Colors.transparent,
                 surfaceTintColor: Colors.transparent,
+                shadowColor: Colors.transparent,
                 elevation: 0,
-                indicatorColor: travelChipGrey,
+                indicatorColor: Colors.black.withValues(alpha: .06),
                 indicatorShape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
@@ -612,12 +624,13 @@ class _TransitShellState extends State<TransitShell> {
                     NavigationDestinationLabelBehavior.alwaysShow,
                 labelTextStyle: WidgetStateProperty.resolveWith(
                   (states) => TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
+                    height: 1.3,
                     color: states.contains(WidgetState.selected)
                         ? travelInk
                         : travelMuted,
                     fontWeight: states.contains(WidgetState.selected)
-                        ? FontWeight.w700
+                        ? FontWeight.w600
                         : FontWeight.w500,
                   ),
                 ),
@@ -644,12 +657,6 @@ class _TransitShellState extends State<TransitShell> {
                     label: _t('Хэтэвч', 'Wallet'),
                   ),
                   NavigationDestination(
-                    key: const ValueKey('tab-activity'),
-                    icon: const Icon(Icons.history_rounded, color: travelMuted),
-                    selectedIcon: const BounceIcon(icon: Icons.history_rounded, color: travelRose, selected: true),
-                    label: _t('Идэвх', 'Activity'),
-                  ),
-                  NavigationDestination(
                     key: const ValueKey('tab-profile'),
                     icon: const Icon(
                       Icons.person_outline_rounded,
@@ -659,6 +666,8 @@ class _TransitShellState extends State<TransitShell> {
                     label: _t('Профайл', 'Profile'),
                   ),
                 ],
+              ),
+                ),
               ),
             ),
           ),
@@ -679,6 +688,22 @@ class _TransitShellState extends State<TransitShell> {
           action();
         },
       );
+}
+
+/// Pads a tab by the floating navigation bar's height so its content ends
+/// above the bar, then hides that padding from the tab's own SafeAreas.
+class _NavInset extends StatelessWidget {
+  const _NavInset({required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+    child: MediaQuery.removePadding(
+      context: context,
+      removeBottom: true,
+      child: child,
+    ),
+  );
 }
 
 class _SectionHub extends StatelessWidget {
@@ -704,7 +729,7 @@ class _SectionHub extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(22, 18, 22, 4),
+            padding: const EdgeInsets.fromLTRB(Space.page, Space.lg, Space.page, Space.xs),
             child: Text(
               title,
               style: const TextStyle(
@@ -715,7 +740,7 @@ class _SectionHub extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 22),
+            padding: const EdgeInsets.symmetric(horizontal: Space.page),
             child: Row(
               children: [
                 _tab(0, Icons.directions_bus_outlined, firstLabel),

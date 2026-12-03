@@ -76,14 +76,15 @@ class _TravelJourneysPageState extends State<TravelJourneysPage> {
     final destination = widget.search.destinationId == null ? null : travelPlaceById(widget.search.destinationId!);
     final filtered = widget.search.query.isNotEmpty || widget.search.sort != TravelSort.fastest;
     return ColoredBox(color: Colors.white, child: SafeArea(bottom: false, child: Column(children: [
-      Padding(padding: const EdgeInsets.fromLTRB(20, 10, 20, 0), child: Pressable(
+      Padding(padding: const EdgeInsets.fromLTRB(Space.page, Space.md, Space.page, 0), child: Pressable(
         onTap: _editSearch, scale: .98,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-          decoration: BoxDecoration(color: travelChipGrey, borderRadius: BorderRadius.circular(30)),
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.sm),
+          decoration: BoxDecoration(color: travelChipGrey, borderRadius: BorderRadius.circular(28)),
           child: Row(children: [
             const Icon(Icons.search_rounded, size: 24),
-            const SizedBox(width: 12),
+            const SizedBox(width: Space.md),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('${origin.name(_english)} → ${destination?.name(_english) ?? _t('Хаана ч', 'Anywhere')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
               const SizedBox(height: 1),
@@ -97,15 +98,15 @@ class _TravelJourneysPageState extends State<TravelJourneysPage> {
         english: _english, selected: widget.search.mode, onChanged: widget.search.setMode,
         leading: TravelChip(label: filtered ? _sortName(widget.search.sort) : _t('Эрэмбэ', 'Sort'), icon: Icons.swap_vert_rounded, dropdown: true, selected: filtered, onTap: _filters),
       ),
-      Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 28), children: [
+      Expanded(child: ListView(padding: EdgeInsets.fromLTRB(Space.page, Space.xs, Space.page, travelNavInset(context) + Space.lg), children: [
         Row(children: [
           Expanded(child: Text(_t('${results.length} жишээ сонголт', '${results.length} sample options'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
           Text(_sortName(widget.search.sort), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
         ]),
-        const SizedBox(height: 16),
+        const SizedBox(height: Space.lg),
         if (results.isEmpty) _EmptyJourneys(english: _english, onReset: () {
           widget.search.configure(originId: 'ub', destinationId: null, date: widget.search.date);
-        }) else for (final (i, journey) in results.indexed) FadeInUp(key: ValueKey('journey-${journey.id}-${widget.search.sort.name}'), index: i, child: Padding(padding: const EdgeInsets.only(bottom: 28), child: TravelJourneyCard(journey: journey, store: widget.store, date: widget.search.date, fastest: widget.search.sort == TravelSort.fastest && results.length > 1 && journey == results.first))),
+        }) else for (final (i, journey) in results.indexed) FadeInUp(key: ValueKey('journey-${journey.id}-${widget.search.sort.name}'), index: i, child: Padding(padding: const EdgeInsets.only(bottom: Space.xl), child: TravelJourneyCard(journey: journey, store: widget.store, date: widget.search.date, fastest: widget.search.sort == TravelSort.fastest && results.length > 1 && journey == results.first))),
         TravelSampleNotice(english: _english),
         const SizedBox(height: 12),
         Text(_t('Үнэ: бусад тээвэрт нэг хүний, автомашинд бүтэн машины жишээ дүн. Суудал болон захиалгын боломжийг шалгахгүй.', 'Fares are per person; car prices are per vehicle. Seat availability is not checked.'), style: const TextStyle(fontSize: 11, color: travelMuted, height: 1.5)),
@@ -165,17 +166,16 @@ class TravelJourneyCard extends StatelessWidget {
             ]),
           )),
         ]))),
-        const SizedBox(height: 12),
-        Text('${journey.origin.name(english)} → ${journey.destination.name(english)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 3),
-        Text(journey.operatorName(english), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, color: travelMuted)),
-        const SizedBox(height: 6),
+        const SizedBox(height: Space.md),
+        Text('${journey.origin.name(english)} → ${journey.destination.name(english)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, height: 1.5, fontWeight: FontWeight.w600)),
+        Text(journey.operatorName(english), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, height: 1.43, color: travelMuted)),
+        const SizedBox(height: Space.xs),
         Row(children: [
           Container(width: 9, height: 9, decoration: const BoxDecoration(color: travelRose, shape: BoxShape.circle)),
           const SizedBox(width: 6),
-          Flexible(child: Text('${journey.durationLabel(english)}  ·  ${journey.departureLabel} – ${journey.arrivalLabel}${journey.arrivalDayOffset > 0 ? ' +${journey.arrivalDayOffset}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: travelMuted))),
+          Flexible(child: Text('${journey.durationLabel(english)}  ·  ${journey.departureLabel} – ${journey.arrivalLabel}${journey.arrivalDayOffset > 0 ? ' +${journey.arrivalDayOffset}' : ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, height: 1.33, color: travelMuted))),
         ]),
-        const SizedBox(height: 6),
+        const SizedBox(height: Space.sm),
         TravelPriceText(price: journey.price, unit: journey.mode == TravelMode.car ? travelText(english, '/ машин', '/ vehicle') : travelText(english, '/ хүн', '/ person')),
       ]),
     ));

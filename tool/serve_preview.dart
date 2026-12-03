@@ -1,8 +1,4 @@
-import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
-
-import 'transit_api.dart';
 
 const _port = 8766;
 const _contentTypes = {
@@ -33,8 +29,6 @@ Future<void> main(List<String> arguments) async {
     return;
   }
 
-  final random = Random.secure();
-  final token = base64UrlEncode(List.generate(24, (_) => random.nextInt(256)));
   final HttpServer server;
   try {
     server = await HttpServer.bind(
@@ -51,10 +45,7 @@ Future<void> main(List<String> arguments) async {
 
   server.listen((request) async {
     try {
-      final path = request.uri.path;
-      if (path == '/api' || path.startsWith('/api/')) {
-        await handleTransitApi(request, token);
-      } else if (preview) {
+      if (preview) {
         await _serveAsset(request, webRoot);
       } else {
         await _closeWithStatus(request.response, HttpStatus.notFound);
@@ -66,8 +57,6 @@ Future<void> main(List<String> arguments) async {
     }
   });
 
-  stdout.writeln('UB Transit API: http://127.0.0.1:$_port/api/stops');
-  stdout.writeln('Temporary demo token: $token');
   if (preview) {
     stdout.writeln('Computer preview: http://127.0.0.1:$_port/');
     for (final interface in await NetworkInterface.list(

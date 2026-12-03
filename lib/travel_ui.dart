@@ -19,6 +19,26 @@ const travelLime = Color(0xFFEAF1FF);
 const travelBorder = Color(0xFFEBEBEB);
 const travelChipGrey = Color(0xFFF1F2F4);
 
+/// Spacing on an 8-point grid (Material 3), with 4 for tight pairs.
+abstract final class Space {
+  static const double xs = 4;
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double xl = 24;
+  static const double xxl = 32;
+
+  /// Horizontal margin for page content.
+  static const double page = 16;
+}
+
+/// Height of the floating glass navigation bar, including its gap.
+const travelNavHeight = 64.0;
+
+/// Bottom space a scrolling page needs so its last item clears the floating
+/// navigation bar that content scrolls beneath.
+double travelNavInset(BuildContext context) => MediaQuery.paddingOf(context).bottom + Space.lg;
+
 const travelCardShadow = [
   BoxShadow(color: Color(0x14000000), blurRadius: 18, offset: Offset(0, 6)),
   BoxShadow(color: Color(0x0A000000), blurRadius: 2, offset: Offset(0, 1)),
@@ -116,11 +136,11 @@ class TravelChip extends StatelessWidget {
       onTap: onTap, scale: .94,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 220), curve: Curves.easeOutCubic,
-        height: 40,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        height: 36,
+        padding: const EdgeInsets.symmetric(horizontal: Space.lg),
         decoration: BoxDecoration(color: selected ? travelInk : travelChipGrey, borderRadius: BorderRadius.circular(12)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (icon != null) ...[Icon(icon, size: 18, color: selected ? Colors.white : travelInk), const SizedBox(width: 7)],
+          if (icon != null) ...[Icon(icon, size: 18, color: selected ? Colors.white : travelInk), const SizedBox(width: Space.sm)],
           Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: selected ? Colors.white : travelInk)),
           if (dropdown) ...[const SizedBox(width: 4), Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: selected ? Colors.white : travelInk)],
         ]),
@@ -139,14 +159,14 @@ class TravelModeTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 56,
+    height: 52,
     child: ListView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(20, 8, 12, 8),
+      padding: const EdgeInsets.fromLTRB(Space.page, Space.sm, Space.page, Space.sm),
       children: [
-        if (leading != null) Padding(padding: const EdgeInsets.only(right: 8), child: leading),
-        Padding(padding: const EdgeInsets.only(right: 8), child: TravelChip(label: travelText(english, 'Бүгд', 'All'), icon: Icons.tune_rounded, selected: selected == null, onTap: () => onChanged(null))),
-        for (final mode in TravelMode.values) Padding(padding: const EdgeInsets.only(right: 8), child: TravelChip(label: travelModeName(mode, english), icon: travelModeIcon(mode), selected: selected == mode, onTap: () => onChanged(mode))),
+        if (leading != null) Padding(padding: const EdgeInsets.only(right: Space.sm), child: leading),
+        Padding(padding: const EdgeInsets.only(right: Space.sm), child: TravelChip(label: travelText(english, 'Бүгд', 'All'), icon: Icons.tune_rounded, selected: selected == null, onTap: () => onChanged(null))),
+        for (final mode in TravelMode.values) Padding(padding: const EdgeInsets.only(right: Space.sm), child: TravelChip(label: travelModeName(mode, english), icon: travelModeIcon(mode), selected: selected == mode, onTap: () => onChanged(mode))),
       ],
     ),
   );
@@ -165,7 +185,8 @@ class TravelFloatingPill extends StatelessWidget {
     child: Pressable(
       onTap: onTap, scale: .93,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+        height: 48,
+        padding: const EdgeInsets.symmetric(horizontal: Space.xl),
         decoration: BoxDecoration(
           color: dark ? travelInk : travelRose,
           borderRadius: BorderRadius.circular(30),
@@ -173,8 +194,8 @@ class TravelFloatingPill extends StatelessWidget {
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 20, color: Colors.white),
-          const SizedBox(width: 8),
-          Text(label, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),
+          const SizedBox(width: Space.sm),
+          Text(label, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600, letterSpacing: .1)),
         ]),
       ),
     ),
@@ -207,7 +228,7 @@ class TravelPhotoButton extends StatelessWidget {
       child: Pressable(
         onTap: onPressed, scale: .88,
         child: Container(
-          width: 38, height: 38, alignment: Alignment.center,
+          width: 40, height: 40, alignment: Alignment.center,
           decoration: BoxDecoration(color: Colors.white.withValues(alpha: .95), shape: BoxShape.circle, boxShadow: const [BoxShadow(color: Color(0x26000000), blurRadius: 8, offset: Offset(0, 2))]),
           child: child,
         ),

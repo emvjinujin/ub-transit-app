@@ -3,7 +3,7 @@ import 'package:firebase_core/firebase_core.dart';
 
 import 'travel_store.dart';
 import 'journey_session.dart';
-import 'activity_page.dart' show JourneyPrivacyControls;
+import 'activity_page.dart' show ActivitySection;
 import 'firebase_service.dart' show TransitFirebaseService;
 import 'phone_auth.dart';
 import 'phone_auth_page.dart';
@@ -22,11 +22,15 @@ class TravelerProfilePage extends StatefulWidget {
     required this.store,
     required this.session,
     this.auth,
+    this.onSavedPlaces,
+    this.onSavedJourneys,
   });
 
   final TravelStore store;
   final JourneySessionStore session;
   final PhoneAuthController? auth;
+  final VoidCallback? onSavedPlaces;
+  final VoidCallback? onSavedJourneys;
 
   @override
   State<TravelerProfilePage> createState() => _TravelerProfilePageState();
@@ -339,9 +343,11 @@ class _TravelerProfilePageState extends State<TravelerProfilePage> {
                       ),
                     ),
                     const SizedBox(height: 18),
-                    JourneyPrivacyControls(
+                    ActivitySection(
                       session: widget.session,
                       english: widget.store.english,
+                      onSavedPlaces: widget.onSavedPlaces ?? () {},
+                      onSavedJourneys: widget.onSavedJourneys ?? () {},
                     ),
                     const SizedBox(height: 18),
                     _surface(

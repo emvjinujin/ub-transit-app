@@ -199,7 +199,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                         Positioned(
                           left: 0,
                           right: 0,
-                          bottom: 18,
+                          bottom: travelNavInset(context),
                           child: Center(
                             child: TravelFloatingPill(
                               icon: Icons.map_rounded,
@@ -225,12 +225,12 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 10, 0),
+          padding: const EdgeInsets.fromLTRB(Space.page, 0, Space.xs, 0),
           child: Row(
             children: [
               Container(
-                width: 30,
-                height: 30,
+                width: 32,
+                height: 32,
                 decoration: BoxDecoration(
                   color: travelRose,
                   borderRadius: BorderRadius.circular(9),
@@ -241,12 +241,12 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                   size: 18,
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: Space.md),
               const Expanded(
                 child: Text(
                   'UB Smart Transit',
                   style: TextStyle(
-                    fontSize: 18,
+                    fontSize: 20,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -.5,
                     color: travelInk,
@@ -264,7 +264,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                       },
                 style: TextButton.styleFrom(
                   foregroundColor: travelInk,
-                  minimumSize: const Size(44, 40),
+                  minimumSize: const Size(48, 48),
                   shape: const StadiumBorder(),
                 ),
                 child: Text(
@@ -284,7 +284,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
+          padding: const EdgeInsets.fromLTRB(Space.page, Space.xs, Space.page, 0),
           child: TextField(
             controller: _query,
             onChanged: (_) => setState(() => _selectedId = null),
@@ -314,9 +314,10 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                     ),
               filled: true,
               fillColor: travelChipGrey,
+              constraints: const BoxConstraints(minHeight: 52),
               contentPadding: const EdgeInsets.symmetric(
-                vertical: 15,
-                horizontal: 18,
+                vertical: Space.md + 2,
+                horizontal: Space.lg,
               ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(30),
@@ -337,10 +338,10 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
           height: 60,
           child: ListView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(20, 10, 12, 10),
+            padding: const EdgeInsets.fromLTRB(Space.page, Space.md, Space.page, Space.md),
             children: [
               Padding(
-                padding: const EdgeInsets.only(right: 8),
+                padding: const EdgeInsets.only(right: Space.sm),
                 child: TravelChip(
                   label: _t('Жуулчны сонголт', 'Visitor picks'),
                   icon: Icons.auto_awesome_outlined,
@@ -353,7 +354,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
               ),
               for (final category in DiscoveryCategory.values)
                 Padding(
-                  padding: const EdgeInsets.only(right: 8),
+                  padding: const EdgeInsets.only(right: Space.sm),
                   child: TravelChip(
                     label: discoveryCategoryName(category, _english),
                     icon: _categoryIcon(category),
@@ -466,16 +467,17 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
           ],
         ),
         Positioned(
-          left: 16,
-          top: 14,
+          left: Space.page,
+          top: Space.md,
           child: Pressable(
             onTap: () => _setMap(false),
             scale: .93,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: Space.lg),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(30),
+                borderRadius: BorderRadius.circular(20),
                 boxShadow: travelCardShadow,
               ),
               child: Row(
@@ -496,8 +498,8 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
           ),
         ),
         Positioned(
-          right: 14,
-          top: 14,
+          right: Space.page,
+          top: Space.md,
           child: _MapControlGroup(
             children: [
               _MapControl(
@@ -560,7 +562,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
         Positioned(
           left: 0,
           right: 0,
-          bottom: 12,
+          bottom: travelNavInset(context),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -570,9 +572,9 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                   '$position of ${local.length}',
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: Space.md),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
+                padding: const EdgeInsets.symmetric(horizontal: Space.page),
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 300),
                   switchInCurve: Curves.easeOutCubic,
@@ -608,7 +610,13 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
 
   Widget _listView(List<DiscoveryPlace> places) => ListView(
     keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-    padding: const EdgeInsets.fromLTRB(20, 6, 20, 96),
+    // Room for the floating Map pill and the glass navigation bar.
+    padding: EdgeInsets.fromLTRB(
+      Space.page,
+      Space.xs,
+      Space.page,
+      travelNavInset(context) + 48 + Space.xl,
+    ),
     children: [
       Row(
         children: [
@@ -632,7 +640,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
           const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
         ],
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: Space.lg),
       if (places.isEmpty)
         _DiscoveryEmpty(
           title: _t('Тохирох газар олдсонгүй', 'No matching places'),
@@ -648,7 +656,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
           key: ValueKey('place-${place.id}'),
           index: i,
           child: Padding(
-            padding: const EdgeInsets.only(bottom: 28),
+            padding: const EdgeInsets.only(bottom: Space.xl),
             child: _PlaceCard(
               place: place,
               store: widget.store,
@@ -1225,7 +1233,7 @@ class _PlaceCard extends StatelessWidget {
             ].join('  ·  '),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 13, color: travelMuted),
+            style: const TextStyle(fontSize: 12, height: 1.33, color: travelMuted),
           ),
         ),
       ],
@@ -1325,8 +1333,8 @@ class _PlaceCard extends StatelessWidget {
                   Positioned.fill(child: _PlacePhoto(place: place, iconSize: 54)),
                   if (place.visitorPick)
                     Positioned(
-                      left: 12,
-                      top: 12,
+                      left: Space.md,
+                      top: Space.md,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 11,
@@ -1371,21 +1379,24 @@ class _PlaceCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: Space.md),
           Text(
             place.name(english),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
+            style: const TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 16,
+              height: 1.5,
+            ),
           ),
-          const SizedBox(height: 3),
           Text(
             place.description(english),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 14, color: travelMuted),
+            style: const TextStyle(fontSize: 14, height: 1.43, color: travelMuted),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: Space.xs),
           _meta(english),
         ],
       ),
