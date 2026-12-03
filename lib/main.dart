@@ -93,14 +93,58 @@ class UbTransitApp extends StatelessWidget {
         surface: travelCream,
       ),
       scaffoldBackgroundColor: travelCream,
+      splashFactory: InkSparkle.splashFactory,
       textTheme: ThemeData.light().textTheme.apply(
         bodyColor: travelInk,
         displayColor: travelInk,
       ),
+      cardTheme: CardThemeData(
+        color: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: travelBorder),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: Colors.white,
+        selectedColor: travelInk,
+        side: const BorderSide(color: travelBorder),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+        labelStyle: const TextStyle(fontWeight: FontWeight.w600, color: travelInk),
+        secondaryLabelStyle: const TextStyle(fontWeight: FontWeight.w600, color: Colors.white),
+        showCheckmark: false,
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.all(Colors.white),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? travelInk
+              : const Color(0xFFB0B0B0),
+        ),
+        trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: travelRose,
+      ),
       appBarTheme: const AppBarTheme(
-        backgroundColor: travelCream,
+        backgroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
         foregroundColor: travelInk,
+        elevation: 0,
+        scrolledUnderElevation: .5,
+        centerTitle: true,
+        titleTextStyle: TextStyle(
+          color: travelInk,
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+        ),
       ),
       dividerColor: travelBorder,
       inputDecorationTheme: InputDecorationTheme(
@@ -120,37 +164,52 @@ class UbTransitApp extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: travelBlue, width: 2),
+          borderSide: const BorderSide(color: travelInk, width: 2),
         ),
         hintStyle: const TextStyle(fontSize: 13, color: travelMuted),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: travelBlue,
+          backgroundColor: travelRose,
           foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(10),
           ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: travelBlue,
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
-          side: const BorderSide(color: travelBorder),
+          foregroundColor: travelInk,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          side: const BorderSide(color: travelInk),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(10),
           ),
         ),
       ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: travelInk,
+          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+      ),
       bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: travelCream,
+        backgroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
+        dragHandleColor: Color(0xFFDDDDDD),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
       ),
       snackBarTheme: const SnackBarThemeData(
         backgroundColor: travelInk,
         behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(12)),
+        ),
       ),
     ),
     home: _home(),
@@ -345,7 +404,7 @@ class _TransitShellState extends State<TransitShell> {
     builder: (context, _) => Scaffold(
       key: _scaffold,
       drawer: Drawer(
-        backgroundColor: travelCream,
+        backgroundColor: Colors.white,
         child: SafeArea(
           child: ListView(
             padding: const EdgeInsets.all(22),
@@ -353,8 +412,8 @@ class _TransitShellState extends State<TransitShell> {
               const SizedBox(height: 18),
               const Icon(
                 Icons.directions_bus_rounded,
-                size: 42,
-                color: travelBlue,
+                size: 40,
+                color: travelRose,
               ),
               const SizedBox(height: 12),
               const Text(
@@ -502,6 +561,13 @@ class _TransitShellState extends State<TransitShell> {
         decoration: const BoxDecoration(
           color: Colors.white,
           border: Border(top: BorderSide(color: travelBorder)),
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x0D000000),
+              blurRadius: 10,
+              offset: Offset(0, -2),
+            ),
+          ],
         ),
         child: SafeArea(
           top: false,
@@ -510,64 +576,75 @@ class _TransitShellState extends State<TransitShell> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
               child: NavigationBar(
-                height: 72,
+                height: 66,
                 selectedIndex: _tab,
                 onDestinationSelected: _select,
                 backgroundColor: Colors.white,
                 surfaceTintColor: Colors.transparent,
-                indicatorColor: travelLime,
+                indicatorColor: Colors.transparent,
+                overlayColor: WidgetStateProperty.all(Colors.transparent),
+                labelBehavior:
+                    NavigationDestinationLabelBehavior.alwaysShow,
                 labelTextStyle: WidgetStateProperty.resolveWith(
                   (states) => TextStyle(
                     fontSize: 10,
                     color: states.contains(WidgetState.selected)
-                        ? travelBlue
+                        ? travelInk
                         : travelMuted,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: states.contains(WidgetState.selected)
+                        ? FontWeight.w700
+                        : FontWeight.w500,
                   ),
                 ),
                 destinations: [
                   NavigationDestination(
                     key: const ValueKey('tab-map'),
-                    icon: const Icon(Icons.map_outlined),
+                    icon: const Icon(Icons.map_outlined, color: travelMuted),
                     selectedIcon: const Icon(
                       Icons.map_rounded,
-                      color: travelBlue,
+                      color: travelRose,
                     ),
                     label: _t('Газрын зураг', 'Map'),
                   ),
                   NavigationDestination(
                     key: const ValueKey('tab-routes'),
-                    icon: const Icon(Icons.route_outlined),
+                    icon: const Icon(Icons.route_outlined, color: travelMuted),
                     selectedIcon: const Icon(
                       Icons.route_rounded,
-                      color: travelBlue,
+                      color: travelRose,
                     ),
                     label: _t('Чиглэл', 'Routes'),
                   ),
                   NavigationDestination(
                     key: const ValueKey('tab-wallet'),
-                    icon: const Icon(Icons.account_balance_wallet_outlined),
+                    icon: const Icon(
+                      Icons.account_balance_wallet_outlined,
+                      color: travelMuted,
+                    ),
                     selectedIcon: const Icon(
                       Icons.account_balance_wallet_rounded,
-                      color: travelBlue,
+                      color: travelRose,
                     ),
                     label: _t('Хэтэвч', 'Wallet'),
                   ),
                   NavigationDestination(
                     key: const ValueKey('tab-activity'),
-                    icon: const Icon(Icons.history_rounded),
+                    icon: const Icon(Icons.history_rounded, color: travelMuted),
                     selectedIcon: const Icon(
                       Icons.history_rounded,
-                      color: travelBlue,
+                      color: travelRose,
                     ),
                     label: _t('Идэвх', 'Activity'),
                   ),
                   NavigationDestination(
                     key: const ValueKey('tab-profile'),
-                    icon: const Icon(Icons.person_outline_rounded),
+                    icon: const Icon(
+                      Icons.person_outline_rounded,
+                      color: travelMuted,
+                    ),
                     selectedIcon: const Icon(
                       Icons.person_rounded,
-                      color: travelBlue,
+                      color: travelRose,
                     ),
                     label: _t('Профайл', 'Profile'),
                   ),
@@ -582,8 +659,11 @@ class _TransitShellState extends State<TransitShell> {
   Widget _drawerItem(IconData icon, String title, VoidCallback action) =>
       ListTile(
         contentPadding: EdgeInsets.zero,
-        leading: Icon(icon, color: travelBlue),
-        title: Text(title, style: const TextStyle(fontSize: 14)),
+        leading: Icon(icon, color: travelInk),
+        title: Text(
+          title,
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+        ),
         onTap: () {
           Navigator.pop(context);
           action();
@@ -606,50 +686,78 @@ class _SectionHub extends StatelessWidget {
   final ValueChanged<int> onSelected;
   final Widget first, second;
   @override
-  Widget build(BuildContext context) => SafeArea(
-    bottom: false,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 17, 20, 10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 23,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -.5,
-                ),
+  Widget build(BuildContext context) => ColoredBox(
+    color: Colors.white,
+    child: SafeArea(
+      bottom: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(22, 18, 22, 4),
+            child: Text(
+              title,
+              style: const TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -.6,
               ),
-              const SizedBox(height: 12),
-              SegmentedButton<int>(
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(value: 0, label: Text(firstLabel)),
-                  ButtonSegment(value: 1, label: Text(secondLabel)),
-                ],
-                selected: {selected},
-                onSelectionChanged: (v) => onSelected(v.first),
-                style: SegmentedButton.styleFrom(
-                  selectedBackgroundColor: travelBlue,
-                  selectedForegroundColor: Colors.white,
-                  foregroundColor: travelInk,
-                  minimumSize: const Size(0, 44),
-                  side: const BorderSide(color: travelBorder),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 22),
+            child: Row(
+              children: [
+                _tab(0, Icons.directions_bus_outlined, firstLabel),
+                const SizedBox(width: 26),
+                _tab(1, Icons.landscape_outlined, secondLabel),
+              ],
+            ),
+          ),
+          const Divider(height: 1, color: travelBorder),
+          Expanded(
+            child: IndexedStack(index: selected, children: [first, second]),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _tab(int value, IconData icon, String label) {
+    final active = selected == value;
+    return Semantics(
+      button: true,
+      selected: active,
+      child: InkWell(
+        onTap: () => onSelected(value),
+        child: Container(
+          padding: const EdgeInsets.only(top: 12, bottom: 10),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: active ? travelInk : Colors.transparent,
+                width: 2,
+              ),
+            ),
+          ),
+          child: Row(
+            children: [
+              Icon(icon, size: 20, color: active ? travelInk : travelMuted),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                  color: active ? travelInk : travelMuted,
                 ),
               ),
             ],
           ),
         ),
-        Expanded(
-          child: IndexedStack(index: selected, children: [first, second]),
-        ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 class HelpPage extends StatelessWidget {

@@ -202,7 +202,7 @@ class _CityJourneyPageState extends State<CityJourneyPage> {
                         style: const TextStyle(fontSize: 12),
                       ),
                       selected: _priority == priority,
-                      selectedColor: travelLime,
+                      selectedColor: travelInk,
                       onSelected: (_) => setState(() => _priority = priority),
                     ),
                   ),

@@ -164,125 +164,128 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
     ),
   );
 
-  Widget _header() => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+  Widget _header() => Container(
+    decoration: const BoxDecoration(
+      color: Colors.white,
+      boxShadow: [
+        BoxShadow(color: Color(0x0F000000), blurRadius: 8, offset: Offset(0, 4)),
+      ],
+    ),
+    padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
     child: Column(
       children: [
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: travelInk,
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(6, 7, 8, 7),
-            child: Row(
-              children: [
-                IconButton(
-                  tooltip: _t('Цэс', 'Menu'),
-                  onPressed: widget.onMenu,
-                  style: IconButton.styleFrom(foregroundColor: Colors.white),
-                  icon: const Icon(Icons.menu_rounded),
-                ),
-                const SizedBox(width: 5),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'UB Smart Transit',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -.6,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        _t('Улаанбаатарын тээвэр', 'Ulaanbaatar transit'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFFCCD9ED),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                TextButton(
-                  onPressed: widget.store.isSaving
-                      ? null
-                      : () async {
-                          final saved = await widget.store.setEnglish(
-                            !_english,
-                          );
-                          if (mounted && !saved) {
-                            _showStoreError(context, widget.store);
-                          }
-                        },
-                  style: TextButton.styleFrom(
-                    minimumSize: const Size(44, 44),
-                    foregroundColor: Colors.white,
-                    disabledForegroundColor: const Color(0xFFCCD9ED),
-                    backgroundColor: const Color(0xFF2B3952),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                  ),
-                  child: Text(
-                    _english ? 'MN' : 'EN',
-                    style: const TextStyle(
+        Row(
+          children: [
+            const Icon(Icons.directions_bus_rounded, color: travelRose, size: 26),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'UB Smart Transit',
+                    style: TextStyle(
+                      fontSize: 18,
                       fontWeight: FontWeight.w800,
-                      fontSize: 12,
+                      letterSpacing: -.5,
+                      color: travelRose,
                     ),
                   ),
-                ),
-              ],
+                  Text(
+                    _t('Улаанбаатарын тээвэр', 'Ulaanbaatar transit'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12, color: travelMuted),
+                  ),
+                ],
+              ),
             ),
-          ),
+            TextButton.icon(
+              onPressed: widget.store.isSaving
+                  ? null
+                  : () async {
+                      final saved = await widget.store.setEnglish(!_english);
+                      if (mounted && !saved) {
+                        _showStoreError(context, widget.store);
+                      }
+                    },
+              icon: const Icon(Icons.language_rounded, size: 18),
+              label: Text(
+                _english ? 'MN' : 'EN',
+                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+              ),
+              style: TextButton.styleFrom(
+                foregroundColor: travelInk,
+                minimumSize: const Size(44, 40),
+                shape: const StadiumBorder(),
+              ),
+            ),
+            Container(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: travelBorder),
+              ),
+              child: IconButton(
+                tooltip: _t('Цэс', 'Menu'),
+                onPressed: widget.onMenu,
+                icon: const Icon(Icons.menu_rounded, size: 20, color: travelInk),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 12),
-        TextField(
-          controller: _query,
-          onChanged: (_) => setState(() => _selectedId = null),
-          onSubmitted: (_) => FocusScope.of(context).unfocus(),
-          textInputAction: TextInputAction.search,
-          style: const TextStyle(fontSize: 14, color: travelInk),
-          decoration: InputDecoration(
-            hintText: _t('Хаашаа очих вэ?', 'Where would you like to go?'),
-            prefixIcon: const Icon(
-              Icons.search_rounded,
-              color: travelInk,
-              size: 23,
-            ),
-            suffixIcon: _query.text.isEmpty
-                ? null
-                : IconButton(
-                    tooltip: _t('Хайлт цэвэрлэх', 'Clear search'),
-                    onPressed: () {
-                      _query.clear();
-                      setState(() => _selectedId = null);
-                    },
-                    icon: const Icon(Icons.close_rounded, size: 20),
-                  ),
-            contentPadding: const EdgeInsets.symmetric(
-              vertical: 16,
-              horizontal: 16,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18),
-              borderSide: const BorderSide(color: travelBorder),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18),
-              borderSide: const BorderSide(color: travelBorder),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(40),
+            boxShadow: const [
+              BoxShadow(color: Color(0x1F000000), blurRadius: 14, offset: Offset(0, 4)),
+              BoxShadow(color: Color(0x0A000000), blurRadius: 1, offset: Offset(0, 0)),
+            ],
+          ),
+          child: TextField(
+            controller: _query,
+            onChanged: (_) => setState(() => _selectedId = null),
+            onSubmitted: (_) => FocusScope.of(context).unfocus(),
+            textInputAction: TextInputAction.search,
+            style: const TextStyle(fontSize: 14, color: travelInk, fontWeight: FontWeight.w600),
+            decoration: InputDecoration(
+              hintText: _t('Хаашаа очих вэ?', 'Where would you like to go?'),
+              hintStyle: const TextStyle(fontSize: 14, color: travelInk, fontWeight: FontWeight.w600),
+              prefixIcon: const Padding(
+                padding: EdgeInsets.only(left: 8),
+                child: Icon(Icons.search_rounded, color: travelInk, size: 24),
+              ),
+              suffixIcon: _query.text.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: _t('Хайлт цэвэрлэх', 'Clear search'),
+                      onPressed: () {
+                        _query.clear();
+                        setState(() => _selectedId = null);
+                      },
+                      icon: const Icon(Icons.cancel_rounded, size: 20, color: travelMuted),
+                    ),
+              filled: true,
+              fillColor: Colors.white,
+              contentPadding: const EdgeInsets.symmetric(vertical: 17, horizontal: 18),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(40),
+                borderSide: const BorderSide(color: Color(0xFFEBEBEB)),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(40),
+                borderSide: const BorderSide(color: Color(0xFFEBEBEB)),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(40),
+                borderSide: const BorderSide(color: travelInk, width: 1.5),
+              ),
             ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 4),
         SizedBox(
-          height: 44,
+          height: 74,
           child: ListView(
             scrollDirection: Axis.horizontal,
             children: [
@@ -366,14 +369,14 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                               message: place.name(_english),
                               child: Material(
                                 color: _selectedId == place.id
-                                    ? travelLime
-                                    : travelBlue,
-                                elevation: 3,
+                                    ? travelInk
+                                    : Colors.white,
+                                elevation: 4,
                                 shadowColor: travelInk.withValues(alpha: .2),
                                 shape: const CircleBorder(
                                   side: BorderSide(
-                                    color: Colors.white,
-                                    width: 3,
+                                    color: Color(0x1A000000),
+                                    width: 1,
                                   ),
                                 ),
                                 child: InkWell(
@@ -383,8 +386,8 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                                     _categoryIcon(place.category),
                                     size: 23,
                                     color: _selectedId == place.id
-                                        ? travelInk
-                                        : Colors.white,
+                                        ? Colors.white
+                                        : travelInk,
                                   ),
                                 ),
                               ),
@@ -448,9 +451,9 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                       vertical: 9,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: .96),
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(30),
-                      border: Border.all(color: travelBorder),
+                      boxShadow: travelCardShadow,
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -558,13 +561,27 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
   Widget _mapPreview(DiscoveryPlace place, int count) => Container(
     padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
     decoration: const BoxDecoration(
-      color: travelCream,
-      border: Border(top: BorderSide(color: travelBorder)),
+      color: Colors.white,
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      boxShadow: [
+        BoxShadow(color: Color(0x1F000000), blurRadius: 16, offset: Offset(0, -4)),
+      ],
     ),
     child: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Center(
+          child: Container(
+            width: 36,
+            height: 4,
+            margin: const EdgeInsets.only(bottom: 6),
+            decoration: BoxDecoration(
+              color: const Color(0xFFDDDDDD),
+              borderRadius: BorderRadius.circular(4),
+            ),
+          ),
+        ),
         Row(
           children: [
             Expanded(
@@ -618,7 +635,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
 
   Widget _listView(List<DiscoveryPlace> places) => ListView(
     keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-    padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
+    padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
     children: [
       Row(
         children: [
@@ -645,11 +662,8 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                 _mapReady = false;
               });
             },
-            icon: const Icon(Icons.map_outlined, color: travelInk),
-            style: IconButton.styleFrom(
-              backgroundColor: Colors.white,
-              side: const BorderSide(color: travelBorder),
-            ),
+            icon: const Icon(Icons.map_rounded, color: Colors.white, size: 20),
+            style: IconButton.styleFrom(backgroundColor: travelInk),
           ),
         ],
       ),
@@ -659,9 +673,9 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
           '${places.length} газар · Кирилл эсвэл латинаар хайна',
           '${places.length} places · Search in Mongolian or English',
         ),
-        style: const TextStyle(fontSize: 11, color: travelMuted, height: 1.5),
+        style: const TextStyle(fontSize: 13, color: travelMuted, height: 1.5),
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: 18),
       if (places.isEmpty)
         _DiscoveryEmpty(
           title: _t('Тохирох газар олдсонгүй', 'No matching places'),
@@ -674,7 +688,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
         ),
       for (final place in places)
         Padding(
-          padding: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.only(bottom: 26),
           child: _PlaceCard(
             place: place,
             store: widget.store,
@@ -781,23 +795,18 @@ class _PlaceDetailsSheetState extends State<_PlaceDetailsSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: SizedBox(
+                  height: 180,
+                  width: double.infinity,
+                  child: _PlacePhoto(place: widget.place, iconSize: 56),
+                ),
+              ),
+              const SizedBox(height: 18),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      color: travelLime,
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: Icon(
-                      _categoryIcon(widget.place.category),
-                      color: travelInk,
-                      size: 27,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -838,12 +847,12 @@ class _PlaceDetailsSheetState extends State<_PlaceDetailsSheet> {
               Text(
                 widget.place.description(_english),
                 style: const TextStyle(
-                  fontSize: 13,
-                  color: travelMuted,
+                  fontSize: 15,
+                  color: travelInk,
                   height: 1.6,
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 18),
               _SavePlaceButton(
                 place: widget.place,
                 store: widget.store,
@@ -1081,7 +1090,7 @@ class SavedPlacesPage extends StatelessWidget {
               ),
             for (final place in places)
               Padding(
-                padding: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.only(bottom: 26),
                 child: _PlaceCard(
                   place: place,
                   store: store,
@@ -1124,40 +1133,23 @@ class _PlaceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final english = store.english;
-    return Material(
-      color: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(19),
-        side: const BorderSide(color: travelBorder),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
+    if (compact) {
+      return InkWell(
         onTap: onOpen,
+        borderRadius: BorderRadius.circular(14),
         child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            13,
-            compact ? 10 : 14,
-            4,
-            compact ? 10 : 14,
-          ),
+          padding: const EdgeInsets.symmetric(vertical: 6),
           child: Row(
             children: [
-              Container(
-                width: 44,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: place.travelPlaceId != null
-                      ? const Color(0xFFE8F0FF)
-                      : const Color(0xFFF0F4FA),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(
-                  _categoryIcon(place.category),
-                  size: 23,
-                  color: travelInk,
+              SizedBox(
+                width: 72,
+                height: 72,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: _PlacePhoto(place: place, iconSize: 28),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1167,43 +1159,133 @@ class _PlaceCard extends StatelessWidget {
                       place.name(english),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: compact ? 13 : 15,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 15,
                         height: 1.3,
-                        letterSpacing: -.2,
                       ),
                     ),
-                    const SizedBox(height: 5),
+                    const SizedBox(height: 4),
                     Text(
-                      compact
-                          ? discoveryCategoryName(place.category, english)
-                          : place.description(english),
-                      maxLines: compact ? 1 : 2,
+                      discoveryCategoryName(place.category, english),
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        height: 1.4,
-                        color: travelMuted,
-                      ),
+                      style: const TextStyle(fontSize: 13, color: travelMuted),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 4),
               _SavePlaceButton(place: place, store: store),
-              if (!compact)
-                const Padding(
-                  padding: EdgeInsets.only(right: 8),
-                  child: Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    size: 12,
-                    color: travelMuted,
-                  ),
-                ),
             ],
           ),
         ),
+      );
+    }
+    return InkWell(
+      onTap: onOpen,
+      borderRadius: BorderRadius.circular(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AspectRatio(
+            aspectRatio: 1.75,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Stack(
+                children: [
+                  Positioned.fill(child: _PlacePhoto(place: place, iconSize: 52)),
+                  if (place.visitorPick)
+                    Positioned(
+                      left: 12,
+                      top: 12,
+                      child: TravelBadge(
+                        label: travelText(english, 'Жуулчны сонголт', 'Visitor pick'),
+                      ),
+                    ),
+                  Positioned(
+                    right: 2,
+                    top: 2,
+                    child: _SavePlaceButton(place: place, store: store, overlay: true),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            place.name(english),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 16,
+              height: 1.3,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            place.description(english),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 14, height: 1.4, color: travelMuted),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            discoveryCategoryName(place.category, english),
+            style: const TextStyle(fontSize: 14, color: travelMuted),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A code-drawn "photo" for a place: intercity places use the painted
+/// landscapes; city places get a soft category gradient with a large icon.
+class _PlacePhoto extends StatelessWidget {
+  const _PlacePhoto({required this.place, required this.iconSize});
+  final DiscoveryPlace place;
+  final double iconSize;
+  @override
+  Widget build(BuildContext context) {
+    final travelId = place.travelPlaceId;
+    if (travelId != null) {
+      return SteppeLandscape(variant: travelPlaceVariant(travelId));
+    }
+    final colors = switch (place.category) {
+      DiscoveryCategory.sights => const [Color(0xFFFFD3C4), Color(0xFFF7A08C)],
+      DiscoveryCategory.shopping => const [Color(0xFFFFE6B8), Color(0xFFF5B85C)],
+      DiscoveryCategory.stops => const [Color(0xFFD5E4FF), Color(0xFF8DB1EE)],
+      DiscoveryCategory.intercity => const [Color(0xFFCDE6D4), Color(0xFF7DB592)],
+      DiscoveryCategory.all => const [Color(0xFFEDEDED), Color(0xFFCFCFCF)],
+    };
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: colors,
+        ),
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            right: -iconSize * .3,
+            bottom: -iconSize * .3,
+            child: Icon(
+              _categoryIcon(place.category),
+              size: iconSize * 2.4,
+              color: Colors.white.withValues(alpha: .22),
+            ),
+          ),
+          Center(
+            child: Icon(
+              _categoryIcon(place.category),
+              size: iconSize,
+              color: Colors.white,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1214,10 +1296,12 @@ class _SavePlaceButton extends StatelessWidget {
     required this.place,
     required this.store,
     this.expanded = false,
+    this.overlay = false,
   });
   final DiscoveryPlace place;
   final TravelStore store;
   final bool expanded;
+  final bool overlay;
 
   @override
   Widget build(BuildContext context) {
@@ -1238,8 +1322,9 @@ class _SavePlaceButton extends StatelessWidget {
         child: OutlinedButton.icon(
           onPressed: store.isSaving ? null : toggle,
           icon: Icon(
-            saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+            saved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
             size: 19,
+            color: saved ? travelRose : travelInk,
           ),
           label: Text(
             travelText(
@@ -1251,13 +1336,31 @@ class _SavePlaceButton extends StatelessWidget {
         ),
       );
     }
+    if (overlay) {
+      return IconButton(
+        tooltip: label,
+        onPressed: store.isSaving ? null : toggle,
+        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+        icon: Stack(
+          alignment: Alignment.center,
+          children: [
+            Icon(
+              Icons.favorite_rounded,
+              size: 26,
+              color: saved ? travelRose : Colors.black.withValues(alpha: .4),
+            ),
+            const Icon(Icons.favorite_border_rounded, size: 26, color: Colors.white),
+          ],
+        ),
+      );
+    }
     return IconButton(
       tooltip: label,
       onPressed: store.isSaving ? null : toggle,
       constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
       icon: Icon(
-        saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-        color: saved ? travelInk : travelMuted,
+        saved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+        color: saved ? travelRose : travelInk,
         size: 22,
       ),
     );
@@ -1276,10 +1379,9 @@ class _SquareControl extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: Colors.white,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(15),
-      side: const BorderSide(color: travelBorder),
-    ),
+    shape: const CircleBorder(),
+    elevation: 3,
+    shadowColor: const Color(0x33000000),
     clipBehavior: Clip.antiAlias,
     child: IconButton(
       tooltip: tooltip,
@@ -1304,43 +1406,40 @@ class _FilterPill extends StatelessWidget {
   final VoidCallback onTap;
   final bool accent;
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(right: 7),
-    child: Semantics(
-      button: true,
-      selected: selected,
-      child: Material(
-        color: selected ? (accent ? travelLime : travelInk) : Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-          side: BorderSide(
-            color: selected ? (accent ? travelLime : travelInk) : travelBorder,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 13),
-            child: Row(
-              children: [
-                Icon(
-                  icon,
-                  size: 16,
-                  color: selected && !accent ? Colors.white : travelInk,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: selected && !accent ? Colors.white : travelInk,
-                  ),
-                ),
-              ],
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: selected,
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            Icon(
+              icon,
+              size: 24,
+              color: selected
+                  ? (accent ? travelRose : travelInk)
+                  : travelMuted,
             ),
-          ),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                color: selected ? travelInk : travelMuted,
+              ),
+            ),
+            const SizedBox(height: 9),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              height: 2,
+              width: selected ? 32 : 0,
+              color: accent ? travelRose : travelInk,
+            ),
+          ],
         ),
       ),
     ),
@@ -1354,13 +1453,13 @@ class _DirectoryNotice extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: const Color(0xFFE8F0FF),
+      color: travelSoft,
       borderRadius: BorderRadius.circular(14),
     ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(Icons.info_outline_rounded, size: 16, color: travelInk),
+        const Icon(Icons.info_outline_rounded, size: 16, color: travelMuted),
         const SizedBox(width: 8),
         Expanded(
           child: Text(

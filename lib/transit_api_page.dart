@@ -312,7 +312,7 @@ class _ApiIntro extends StatelessWidget {
           const Icon(
             Icons.alt_route_rounded,
             size: 32,
-            color: Color(0xFFB8D2FF),
+            color: Color(0xFFFFC2CD),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -335,7 +335,7 @@ class _ApiIntro extends StatelessWidget {
                     '5 requests · Sample data',
                   ),
                   style: const TextStyle(
-                    color: Color(0xFFCCD9ED),
+                    color: Color(0xFFDDDDDD),
                     fontSize: 13,
                   ),
                 ),

@@ -371,7 +371,7 @@ class _RouteScene extends StatelessWidget {
   Widget build(BuildContext context) => ClipRRect(
     borderRadius: BorderRadius.circular(26),
     child: ColoredBox(
-      color: const Color(0xFFE8EFF9),
+      color: const Color(0xFFF7F7F7),
       child: CustomPaint(
         painter: _RoutePainter(),
         child: Stack(
@@ -531,7 +531,7 @@ class _CompareScene extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(18),
     decoration: BoxDecoration(
-      color: const Color(0xFFE8EFF9),
+      color: const Color(0xFFF7F7F7),
       borderRadius: BorderRadius.circular(26),
     ),
     child: Column(
@@ -634,7 +634,7 @@ class _SavedScene extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(18),
     decoration: BoxDecoration(
-      color: const Color(0xFFE8EFF9),
+      color: const Color(0xFFF7F7F7),
       borderRadius: BorderRadius.circular(26),
     ),
     child: Column(
@@ -683,7 +683,7 @@ class _SavedScene extends StatelessWidget {
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF2B3B57),
+                  color: const Color(0xFF3A3A3A),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
@@ -705,7 +705,7 @@ class _SavedScene extends StatelessWidget {
                         'Journey simulation',
                       ),
                       style: const TextStyle(
-                        color: Color(0xFFCCD9ED),
+                        color: Color(0xFFDDDDDD),
                         fontSize: 11,
                       ),
                     ),
@@ -772,7 +772,7 @@ class _IllustrationCard extends StatelessWidget {
       color: Colors.white,
       borderRadius: BorderRadius.circular(16),
       border: Border.all(
-        color: primary ? travelBlue : const Color(0xFFDDE6F3),
+        color: primary ? travelBlue : const Color(0xFFEBEBEB),
         width: primary ? 1.5 : 1,
       ),
       boxShadow: [

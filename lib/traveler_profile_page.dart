@@ -8,10 +8,10 @@ import 'firebase_service.dart' show TransitFirebaseService;
 import 'phone_auth.dart';
 import 'phone_auth_page.dart';
 
-const _forest = Color(0xFF172033);
-const _ivory = Color(0xFFF6F8FB);
-const _lime = Color(0xFFE8F0FF);
-const _muted = Color(0xFF687386);
+const _forest = Color(0xFF222222);
+const _ivory = Color(0xFFFFFFFF);
+const _lime = Color(0xFFFFF0F3);
+const _muted = Color(0xFF6A6A6A);
 
 bool _canSyncNickname(PhoneAuthController? auth) =>
     Firebase.apps.isNotEmpty && !(auth?.isDemo ?? false);
@@ -139,8 +139,9 @@ class _TravelerProfilePageState extends State<TravelerProfilePage> {
                     Text(
                       _t('Таны профайл', 'Your profile'),
                       style: const TextStyle(
-                        fontFamily: 'Georgia',
-                        fontSize: 33,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 32,
+                        letterSpacing: -.6,
                         height: 1.15,
                         color: _forest,
                       ),
@@ -165,24 +166,41 @@ class _TravelerProfilePageState extends State<TravelerProfilePage> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
-                        color: _forest,
-                        borderRadius: BorderRadius.circular(26),
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x1F000000),
+                            blurRadius: 24,
+                            offset: Offset(0, 8),
+                          ),
+                        ],
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Container(
-                            width: 54,
-                            height: 54,
+                            width: 72,
+                            height: 72,
+                            alignment: Alignment.center,
                             decoration: const BoxDecoration(
-                              color: _lime,
+                              color: _forest,
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(
-                              Icons.person_outline_rounded,
-                              color: _forest,
-                              size: 29,
-                            ),
+                            child: hasName
+                                ? Text(
+                                    name!.trim().characters.first.toUpperCase(),
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 30,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  )
+                                : const Icon(
+                                    Icons.person_rounded,
+                                    color: Colors.white,
+                                    size: 36,
+                                  ),
                           ),
                           const SizedBox(height: 18),
                           Text(
@@ -193,9 +211,9 @@ class _TravelerProfilePageState extends State<TravelerProfilePage> {
                                     'Welcome, traveler',
                                   ),
                             style: const TextStyle(
-                              fontFamily: 'Georgia',
+                              fontWeight: FontWeight.w800,
                               fontSize: 25,
-                              color: Colors.white,
+                              color: _forest,
                               height: 1.2,
                             ),
                           ),
@@ -208,15 +226,15 @@ class _TravelerProfilePageState extends State<TravelerProfilePage> {
                                   'without signing up.',
                             ),
                             style: const TextStyle(
-                              color: Color(0xFFCFDAD4),
+                              color: _muted,
                               height: 1.6,
                             ),
                           ),
                           const SizedBox(height: 20),
                           FilledButton.icon(
                             style: FilledButton.styleFrom(
-                              backgroundColor: _lime,
-                              foregroundColor: _forest,
+                              backgroundColor: _forest,
+                              foregroundColor: Colors.white,
                             ),
                             onPressed: widget.store.isSaving ? null : _editName,
                             icon: const Icon(Icons.edit_outlined, size: 18),
@@ -313,7 +331,7 @@ class _TravelerProfilePageState extends State<TravelerProfilePage> {
                             '${widget.store.savedJourneyIds.length}',
                             style: const TextStyle(
                               fontSize: 29,
-                              fontFamily: 'Georgia',
+                              fontWeight: FontWeight.w800,
                               color: _forest,
                             ),
                           ),
@@ -489,8 +507,8 @@ class _TravelerProfilePageState extends State<TravelerProfilePage> {
     padding: const EdgeInsets.all(20),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(22),
-      border: Border.all(color: const Color(0xFFE5E9E0)),
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: const Color(0xFFEBEBEB)),
     ),
     child: child,
   );
@@ -578,7 +596,7 @@ class _TravelerNameSheetState extends State<_TravelerNameSheet> {
               Text(
                 _t('Таныг юу гэж дуудах вэ?', 'What should we call you?'),
                 style: const TextStyle(
-                  fontFamily: 'Georgia',
+                  fontWeight: FontWeight.w800,
                   fontSize: 25,
                   color: _forest,
                 ),

@@ -56,7 +56,7 @@ class ActivityPage extends StatelessWidget {
                 ),
                 leading: const Icon(
                   Icons.route_rounded,
-                  color: Color(0xFFB8D2FF),
+                  color: Color(0xFFFFC2CD),
                 ),
                 title: Text(
                   _t('Тээврийн API', 'Transit API'),
@@ -67,7 +67,7 @@ class ActivityPage extends StatelessWidget {
                 ),
                 subtitle: Text(
                   _t('2 нээлттэй · 3 хамгаалалттай', '2 public · 3 protected'),
-                  style: const TextStyle(color: Color(0xFFCCD9ED)),
+                  style: const TextStyle(color: Color(0xFFDDDDDD)),
                 ),
                 trailing: const Icon(Icons.chevron_right, color: Colors.white),
                 onTap: onRequests,
